@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guide Portal Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; font-family:'Manrope',sans-serif; background:radial-gradient(circle at top right, rgba(212,168,79,.28), transparent 22%), linear-gradient(145deg, #f5eddf, #edf4ef 58%, #e5f2ec); color:#1b2b24; }
+    .card { width:min(980px,100%); display:grid; grid-template-columns:1fr 1fr; gap:22px; padding:22px; border-radius:32px; background:rgba(255,255,255,.65); backdrop-filter:blur(18px); box-shadow:0 18px 55px rgba(18,40,30,.12); }
+    .pane { border-radius:26px; padding:28px; background:rgba(255,255,255,.78); }
+    .dark { background:linear-gradient(145deg, #0f4235, #136a54); color:white; }
+    h1, h2 { font-family:'Playfair Display',serif; margin:0 0 12px; }
+    h1 { font-size:3rem; line-height:1; }
+    .muted { color:rgba(27,43,36,.7); line-height:1.7; }
+    .dark .muted { color:rgba(255,255,255,.8); }
+    label { display:block; margin:16px 0 8px; font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    input { width:100%; padding:14px 15px; border-radius:16px; border:1px solid rgba(27,43,36,.12); font:inherit; }
+    button { margin-top:18px; width:100%; border:none; border-radius:16px; padding:14px; color:white; background:linear-gradient(135deg, #0e7a5f, #084f3e); font:inherit; font-weight:700; cursor:pointer; }
+    .demo-list { display:grid; gap:12px; margin-top:18px; }
+    .demo { padding:14px; border-radius:18px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.08); line-height:1.6; }
+    .status { margin-top:16px; padding:12px 14px; border-radius:14px; display:none; }
+    .status.show { display:block; }
+    .status.error { background:#fde8e8; color:#9c3434; }
+    @media (max-width:860px) { .card { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <section class="pane dark">
+      <div style="font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px">Guide Operations</div>
+      <h1>Accept traveler requests from your own dashboard.</h1>
+      <p class="muted">This is the guide-side portal for Happy Routes. Once a traveler books you from the app, the request appears on your dashboard with date, pickup point, group size, and contact details.</p>
+      <div class="demo-list">
+        {% for guide in demo_guides[:4] %}
+        <div class="demo">
+          <strong>{{ guide.full_name }}</strong><br>
+          {{ guide.email }}<br>
+          {{ guide.destination_summary or guide.destination }} • access code: <strong>{{ guide.access_code }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    <section class="pane">
+      <a href="/" style="text-decoration:none;color:#0e7a5f;font-weight:700">← Back to app</a>
+      <h2 style="margin-top:18px">Guide login</h2>
+      <p class="muted">Use any active guide account listed on the left, including guides registered through the portal. This keeps guide requests separate from traveler login.</p>
+      <form id="guideLoginForm">
+        <label for="email">Guide email</label>
+        <input id="email" type="email" placeholder="aarav.guide@happyroutes.local" required>
+        <label for="accessCode">Access code</label>
+        <input id="accessCode" type="password" placeholder="GUIDE123" required>
+        <button type="submit">Open guide dashboard</button>
+      </form>
+      <div style="margin-top:14px">
+        <a href="/guide-register" style="text-decoration:none;color:#0e7a5f;font-weight:700">New guide? Register here →</a>
+      </div>
+      <div id="statusBox" class="status"></div>
+    </section>
+  </div>
+  <script>
+    const form = document.getElementById("guideLoginForm");
+    const statusBox = document.getElementById("statusBox");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const res = await fetch("/guide-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: document.getElementById("email").value.trim(),
+          access_code: document.getElementById("accessCode").value.trim()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        statusBox.className = "status show error";
+        statusBox.textContent = data.message || "Login failed.";
+        return;
+      }
+      window.location.href = "/guide-dashboard";
+    });
+  </script>
+</body>
+</html>

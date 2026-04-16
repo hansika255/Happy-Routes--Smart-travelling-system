@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Travel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='images/style.css') }}">
+
+<style>
+/* ═══════════════════════════════════════════════════
+   TRAVEL BOOKING PAGE — Warm Pastel + Brown
+   Font: Cormorant Garamond (display) + DM Sans (body)
+   ═══════════════════════════════════════════════════ */
+
+:root {
+    --cream:      #fdf8f2;
+    --warm-white: #fffcf7;
+    --parchment:  #f5ede0;
+    --blush:      #fce8dc;
+    --rose-mist:  #f7ddd4;
+    --sage:       #e8ede0;
+    --sky-mist:   #ddeaf5;
+    --lavender:   #ede8f5;
+
+    --brown-900:  #2c1810;
+    --brown-800:  #3d2314;
+    --brown-700:  #5c3317;
+    --brown-600:  #7a4520;
+    --brown-500:  #9a5c2e;
+    --brown-400:  #b87340;
+    --brown-300:  #d4956a;
+    --brown-200:  #e8c4a0;
+    --brown-100:  #f3dfc8;
+    --brown-50:   #faf2e8;
+
+    --text-dark:  #2c1810;
+    --text-mid:   #5c3317;
+    --text-soft:  #8a6550;
+    --text-muted: #b89880;
+
+    --border:     #e8d5c0;
+    --border-light: #f0e4d4;
+
+    --shadow-sm:  0 1px 4px rgba(44,24,16,0.06);
+    --shadow-md:  0 4px 16px rgba(44,24,16,0.10);
+    --shadow-lg:  0 8px 32px rgba(44,24,16,0.13);
+    --shadow-xl:  0 16px 48px rgba(44,24,16,0.16);
+
+    --radius-sm:  8px;
+    --radius-md:  14px;
+    --radius-lg:  20px;
+    --radius-xl:  28px;
+
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body:    'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: var(--font-body);
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+}
+
+/* ── HERO HEADER ── */
+.booking-header {
+    background: linear-gradient(135deg, var(--brown-800) 0%, var(--brown-600) 60%, var(--brown-400) 100%);
+    padding: 52px 40px 40px;
+    position: relative;
+    overflow: hidden;
+}
+.booking-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.booking-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    height: 36px;
+    background: var(--cream);
+    border-radius: 36px 36px 0 0;
+}
+.header-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+.header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.85);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.2);
+    margin-bottom: 14px;
+}
+.booking-header h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    margin-bottom: 10px;
+}
+.route-display {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+.route-chip {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.route-arrow {
+    color: rgba(255,255,255,0.5);
+    font-size: 1.2rem;
+}
+.route-chip .chip-icon { font-size: 1rem; }
+
+/* ── LOCATION SELECTOR STRIP ── */
+.location-strip {
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--border-light);
+    padding: 20px 40px;
+}
+.location-strip-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.location-strip label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+}
+.select-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+    max-width: 340px;
+}
+.select-wrapper::after {
+    content: '▾';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--brown-400);
+    pointer-events: none;
+    font-size: 0.9rem;
+}
+.location-select {
+    width: 100%;
+    appearance: none;
+    padding: 12px 40px 12px 16px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--cream);
+    color: var(--text-dark);
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.location-select:focus {
+    outline: none;
+    border-color: var(--brown-400);
+    box-shadow: 0 0 0 3px rgba(154,92,46,0.12);
+}
+
+/* Date selector */
+.date-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 200px;
+    max-width: 260px;
+}
+.date-input {
+    flex: 1;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--cream);
+    color: var(--text-dark);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+.date-input:focus {
+    outline: none;
+    border-color: var(--brown-400);
+    box-shadow: 0 0 0 3px rgba(154,92,46,0.12);
+}
+.passengers-input {
+    width: 90px;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--cream);
+    color: var(--text-dark);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+}
+.passengers-input:focus {
+    outline: none;
+    border-color: var(--brown-400);
+}
+
+/* ── FILTER BAR ── */
+.filter-bar {
+    background: var(--parchment);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: var(--shadow-sm);
+}
+.filter-bar-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.filter-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+}
+
+/* Pill checkbox/radio */
+.pill-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--warm-white);
+    color: var(--text-mid);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    user-select: none;
+}
+.pill-label:hover {
+    border-color: var(--brown-400);
+    background: var(--brown-50);
+    color: var(--brown-700);
+}
+.pill-label input { display: none; }
+.pill-label.active,
+.pill-label:has(input:checked) {
+    background: var(--brown-700);
+    border-color: var(--brown-700);
+    color: #fff;
+}
+
+.filter-divider {
+    width: 1px;
+    height: 24px;
+    background: var(--border);
+    flex-shrink: 0;
+}
+
+/* Sort select */
+.sort-select {
+    appearance: none;
+    padding: 7px 32px 7px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    background: var(--warm-white);
+    color: var(--text-mid);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23b87340' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    transition: all 0.15s;
+}
+.sort-select:focus { outline: none; border-color: var(--brown-400); }
+
+.results-count {
+    margin-left: auto;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    white-space: nowrap;
+}
+.results-count strong {
+    color: var(--text-mid);
+    font-weight: 700;
+}
+
+.clear-btn {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.clear-btn:hover { border-color: var(--brown-300); color: var(--brown-600); }
+
+/* ── MAIN LAYOUT ── */
+.booking-layout {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px 60px;
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 28px;
+    align-items: start;
+}
+
+/* ── TRAVEL CARDS ── */
+.results-section { display: flex; flex-direction: column; gap: 14px; }
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+}
+.empty-state .empty-icon { font-size: 3rem; margin-bottom: 14px; opacity: 0.5; }
+.empty-state p { font-size: 0.95rem; }
+
+/* Skeleton loading */
+.skeleton-card {
+    background: var(--warm-white);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    border: 1px solid var(--border-light);
+    animation: shimmer 1.5s infinite;
+    height: 130px;
+}
+@keyframes shimmer {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.travel-card {
+    background: var(--warm-white);
+    border-radius: var(--radius-lg);
+    border: 1.5px solid var(--border-light);
+    padding: 22px 26px;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 20px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    animation: cardIn 0.3s ease both;
+}
+@keyframes cardIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.travel-card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--brown-200);
+    transform: translateY(-1px);
+}
+.travel-card.featured {
+    border-color: var(--brown-300);
+    background: linear-gradient(135deg, var(--warm-white) 0%, var(--blush) 100%);
+}
+.featured-ribbon {
+    position: absolute;
+    top: 14px; right: -24px;
+    background: var(--brown-600);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 4px 32px;
+    transform: rotate(35deg);
+    transform-origin: right top;
+}
+
+/* Type icon column */
+.type-icon-col {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+.type-icon-col.bus  { background: var(--blush); }
+.type-icon-col.train { background: var(--sage); }
+.type-icon-col.flight { background: var(--sky-mist); }
+.type-icon-col.cab  { background: var(--lavender); }
+
+/* Details column */
+.card-details { min-width: 0; }
+.card-top-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+}
+.card-operator {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.type-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+.type-badge.bus    { background: var(--rose-mist); color: var(--brown-700); }
+.type-badge.train  { background: var(--sage); color: #3a5a2a; }
+.type-badge.flight { background: var(--sky-mist); color: #1e4a7a; }
+.type-badge.cab    { background: var(--lavender); color: #4a2a7a; }
+
+.card-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.83rem;
+    color: var(--text-soft);
+}
+.meta-icon { font-size: 0.85rem; opacity: 0.7; }
+.meta-bold { font-weight: 600; color: var(--text-mid); }
+
+/* Time column */
+.card-timing {
+    text-align: center;
+    flex-shrink: 0;
+    min-width: 160px;
+}
+.timing-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+.time-block { text-align: center; }
+.time-value {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1;
+}
+.time-label { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+.duration-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+.duration-line {
+    width: 50px;
+    height: 1.5px;
+    background: var(--border);
+    position: relative;
+}
+.duration-line::before, .duration-line::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--brown-300);
+}
+.duration-line::before { left: 0; }
+.duration-line::after { right: 0; }
+.duration-text {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* Price + Book column */
+.card-action {
+    text-align: right;
+    flex-shrink: 0;
+    min-width: 120px;
+}
+.price-main {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--brown-800);
+    line-height: 1;
+}
+.price-sub {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    margin-top: 2px;
+}
+.seats-left {
+    font-size: 0.72rem;
+    color: #c44;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+.seats-ok {
+    font-size: 0.72rem;
+    color: #4a7a4a;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.book-btn {
+    background: linear-gradient(135deg, var(--brown-700), var(--brown-500));
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 20px;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+    box-shadow: 0 3px 10px rgba(92,51,23,0.25);
+}
+.book-btn:hover {
+    background: linear-gradient(135deg, var(--brown-800), var(--brown-600));
+    transform: translateY(-1px);
+    box-shadow: 0 5px 16px rgba(92,51,23,0.35);
+}
+.book-btn:active { transform: translateY(0); }
+
+/* ── SIDEBAR ── */
+.sidebar { display: flex; flex-direction: column; gap: 18px; }
+
+.side-card {
+    background: var(--warm-white);
+    border-radius: var(--radius-lg);
+    border: 1.5px solid var(--border-light);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+}
+.side-card-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Trip summary card */
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-light);
+    gap: 10px;
+}
+.summary-row:last-child { border-bottom: none; padding-bottom: 0; }
+.summary-key {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-weight: 600;
+}
+.summary-val {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-mid);
+    text-align: right;
+}
+
+/* Price breakdown card */
+.selected-ticket {
+    background: linear-gradient(135deg, var(--parchment), var(--blush));
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 14px;
+    display: none;
+}
+.selected-ticket.visible { display: block; }
+.selected-ticket-name {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--brown-800);
+    margin-bottom: 6px;
+}
+.price-breakdown { margin-top: 10px; }
+.breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: var(--text-soft);
+    padding: 3px 0;
+}
+.breakdown-total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--brown-800);
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+    padding-top: 8px;
+}
+
+/* Travel tips card */
+.tip-item {
+    display: flex;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 0.82rem;
+    color: var(--text-soft);
+    line-height: 1.5;
+}
+.tip-item:last-child { border-bottom: none; }
+.tip-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+    .booking-layout {
+        grid-template-columns: 1fr;
+        padding: 24px 20px 48px;
+    }
+    .sidebar { order: -1; }
+    .booking-header { padding: 36px 20px 32px; }
+    .location-strip, .filter-bar { padding: 14px 20px; }
+    .travel-card {
+        grid-template-columns: auto 1fr;
+        grid-template-rows: auto auto;
+    }
+    .card-timing { display: none; }
+    .card-action { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; }
+    .card-action .price-main { font-size: 1.3rem; }
+    .book-btn { width: auto; }
+}
+
+@media (max-width: 600px) {
+    .filter-bar-inner { gap: 10px; }
+    .pill-label { font-size: 0.75rem; padding: 5px 10px; }
+    .location-strip-inner { gap: 12px; }
+    .select-wrapper { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── HERO HEADER ── -->
+<header class="booking-header">
+    <div class="header-inner">
+        <div class="header-badge">✈ Travel Booking</div>
+        <h1>Find Your Perfect Journey</h1>
+        <div class="route-display">
+            <div class="route-chip">
+                <span class="chip-icon">📍</span>
+                <span id="currentLocationDisplay">Select Origin</span>
+            </div>
+            <span class="route-arrow">→</span>
+            <div class="route-chip">
+                <span class="chip-icon">🏔️</span>
+                <span id="destinationDisplay">Manali</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ── LOCATION + DATE STRIP ── -->
+<section class="location-strip">
+    <div class="location-strip-inner">
+        <label for="currentLocationSelect">From</label>
+        <div class="select-wrapper">
+            <select id="currentLocationSelect" class="location-select">
+                <option value="">— Choose your city —</option>
+                <optgroup label="North India">
+                    <option value="Delhi">Delhi</option>
+                    <option value="Chandigarh">Chandigarh</option>
+                    <option value="Amritsar">Amritsar</option>
+                    <option value="Ludhiana">Ludhiana</option>
+                    <option value="Jaipur">Jaipur</option>
+                    <option value="Agra">Agra</option>
+                    <option value="Varanasi">Varanasi</option>
+                    <option value="Lucknow">Lucknow</option>
+                    <option value="Dehradun">Dehradun</option>
+                    <option value="Shimla">Shimla</option>
+                </optgroup>
+                <optgroup label="West India">
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Pune">Pune</option>
+                    <option value="Ahmedabad">Ahmedabad</option>
+                    <option value="Surat">Surat</option>
+                    <option value="Nagpur">Nagpur</option>
+                </optgroup>
+                <optgroup label="South India">
+                    <option value="Bangalore">Bangalore</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="Kochi">Kochi</option>
+                    <option value="Coimbatore">Coimbatore</option>
+                </optgroup>
+                <optgroup label="East India">
+                    <option value="Kolkata">Kolkata</option>
+                    <option value="Patna">Patna</option>
+                    <option value="Bhubaneswar">Bhubaneswar</option>
+                    <option value="Guwahati">Guwahati</option>
+                </optgroup>
+            </select>
+        </div>
+
+        <label>Date</label>
+        <input type="date" id="travelDate" class="date-input" />
+
+        <label>Passengers</label>
+        <input type="number" id="passengerCount" class="passengers-input" min="1" max="10" value="1" placeholder="1" />
+    </div>
+</section>
+
+<!-- ── STICKY FILTER BAR ── -->
+<section class="filter-bar">
+    <div class="filter-bar-inner">
+
+        <!-- Transport type -->
+        <div class="filter-group">
+            <span class="filter-label">Type</span>
+            <label class="pill-label">
+                <input type="checkbox" id="busFilter"> 🚌 Bus
+            </label>
+            <label class="pill-label">
+                <input type="checkbox" id="trainFilter"> 🚂 Train
+            </label>
+            <label class="pill-label">
+                <input type="checkbox" id="flightFilter"> ✈️ Flight
+            </label>
+            <label class="pill-label">
+                <input type="checkbox" id="cabFilter"> 🚖 Cab
+            </label>
+        </div>
+
+        <div class="filter-divider"></div>
+
+        <!-- Price range -->
+        <div class="filter-group">
+            <span class="filter-label">Price</span>
+            <label class="pill-label"><input type="radio" name="priceFilter" value="under500"> Under ₹500</label>
+            <label class="pill-label"><input type="radio" name="priceFilter" value="500-1200"> ₹500–1200</label>
+            <label class="pill-label"><input type="radio" name="priceFilter" value="1200-4000"> ₹1200–4000</label>
+            <label class="pill-label"><input type="radio" name="priceFilter" value="above4000"> Above ₹4000</label>
+        </div>
+
+        <div class="filter-divider"></div>
+
+        <!-- Seat class -->
+        <div class="filter-group">
+            <span class="filter-label">Class</span>
+            <label class="pill-label"><input type="radio" name="classFilter" value="sleeper"> Sleeper</label>
+            <label class="pill-label"><input type="radio" name="classFilter" value="seater"> Seater</label>
+            <label class="pill-label"><input type="radio" name="classFilter" value="ac"> AC</label>
+        </div>
+
+        <div class="filter-divider"></div>
+
+        <select class="sort-select" id="sortPrice">
+            <option value="">Sort: Recommended</option>
+            <option value="low">Price: Low → High</option>
+            <option value="high">Price: High → Low</option>
+            <option value="duration">Shortest Duration</option>
+            <option value="departure">Earliest Departure</option>
+        </select>
+
+        <button class="clear-btn" id="clearFilters">✕ Clear</button>
+
+        <div class="results-count" id="resultsInfo">Select a city to start</div>
+    </div>
+</section>
+
+<!-- ── MAIN CONTENT ── -->
+<div class="booking-layout">
+
+    <!-- Left: Results -->
+    <section class="results-section" id="resultsContainer">
+        <div class="empty-state">
+            <div class="empty-icon">🗺️</div>
+            <p>Select your departure city above to see available routes.</p>
+        </div>
+    </section>
+
+    <!-- Right: Sidebar -->
+    <aside class="sidebar">
+
+        <!-- Trip Summary -->
+        <div class="side-card">
+            <div class="side-card-title">🧾 Trip Summary</div>
+            <div class="summary-row">
+                <span class="summary-key">Destination</span>
+                <span class="summary-val" id="sideDestination">—</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-key">From</span>
+                <span class="summary-val" id="sideFrom">—</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-key">Date</span>
+                <span class="summary-val" id="sideDate">—</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-key">Passengers</span>
+                <span class="summary-val" id="sidePax">1 person</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-key">Results</span>
+                <span class="summary-val" id="sideCount">—</span>
+            </div>
+        </div>
+
+        <!-- Price Calculator -->
+        <div class="side-card">
+            <div class="side-card-title">💰 Price Calculator</div>
+            <div class="selected-ticket" id="selectedTicketCard">
+                <div class="selected-ticket-name" id="selectedTicketName">—</div>
+                <div style="font-size:0.78rem;color:var(--text-muted)" id="selectedTicketRoute">—</div>
+                <div class="price-breakdown">
+                    <div class="breakdown-row"><span>Base fare (×<span id="paxCountBreakdown">1</span>)</span><span id="baseFareBreakdown">—</span></div>
+                    <div class="breakdown-row"><span>Convenience fee</span><span id="convFeeBreakdown">—</span></div>
+                    <div class="breakdown-total"><span>Total</span><span id="totalBreakdown">—</span></div>
+                </div>
+        
+            </div>
+            <p style="font-size:0.78rem;color:var(--text-muted);line-height:1.5">
+                Click <strong>Book Now</strong> on any route to see the price breakdown here.
+            </p>
+        </div>
+
+        <!-- Travel Tips -->
+        <div class="side-card">
+            <div class="side-card-title">💡 Travel Tips</div>
+            <div class="tip-item"><span class="tip-icon">🎒</span>Carry ID proof — required for train & flight boarding.</div>
+            <div class="tip-item"><span class="tip-icon">⏰</span>Reach the bus stand at least 20 minutes early.</div>
+            <div class="tip-item"><span class="tip-icon">🌦️</span>Mountain roads can be affected by weather. Check forecasts before travel.</div>
+            <div class="tip-item"><span class="tip-icon">💊</span>Carry motion sickness pills for hill routes — especially overnight.</div>
+            <div class="tip-item"><span class="tip-icon">📵</span>Network may be patchy on mountain routes. Download offline maps.</div>
+        </div>
+
+        <div class="side-card">
+            <div class="side-card-title">SOS Help</div>
+            <div class="tip-item"><span class="tip-icon">🚨</span>Open the SOS page to send your live location to the tourism team and your registered guardian.</div>
+            <a href="/sos" style="display:block;text-align:center;text-decoration:none;background:linear-gradient(135deg,#c44536,#8e1b1b);color:#fff;border-radius:var(--radius-sm);padding:12px 16px;font-weight:600;box-shadow:0 4px 14px rgba(196,69,54,0.3);">Open SOS →</a>
+        </div>
+    </aside>
+</div>
+
+<!-- ── BOOKING MODAL ── -->
+<div id="bookingModal" style="display:none; position:fixed; inset:0; background:rgba(44,24,16,0.55); z-index:200; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(4px);">
+    <div style="background:var(--warm-white); border-radius:var(--radius-xl); padding:40px; max-width:420px; width:100%; box-shadow:var(--shadow-xl); animation:cardIn 0.3s ease both;">
+        <div style="font-size:2.5rem; text-align:center; margin-bottom:10px;">🎉</div>
+        <h2 style="font-family:var(--font-display); font-size:1.6rem; text-align:center; color:var(--brown-800); margin-bottom:6px;">Booking Confirmed!</h2>
+        <p style="text-align:center; color:var(--text-muted); font-size:0.88rem; margin-bottom:24px;">This is a demo — no real booking made.</p>
+        <div style="background:var(--parchment); border-radius:var(--radius-md); padding:18px; margin-bottom:20px;">
+            <div id="modalDetails" style="font-size:0.9rem; color:var(--text-mid); line-height:2;"></div>
+        </div>
+        <div style="background:var(--blush); border-radius:var(--radius-sm); padding:12px 16px; margin-bottom:20px; font-size:0.8rem; color:var(--brown-700);">
+            📌 In a real system, a confirmation SMS and email would be sent to your registered number.
+        </div>
+        <div style="display:flex;gap:10px;">
+    <button onclick="closeModal()" style="flex:1; background:var(--parchment); color:var(--brown-700); border:1.5px solid var(--border); border-radius:var(--radius-sm); padding:13px; font-family:var(--font-body); font-size:0.9rem; font-weight:600; cursor:pointer;">Close</button>
+    <button onclick="goToStay()" style="flex:2; background:linear-gradient(135deg,var(--brown-700),var(--brown-500)); color:#fff; border:none; border-radius:var(--radius-sm); padding:13px; font-family:var(--font-body); font-size:0.9rem; font-weight:600; cursor:pointer; box-shadow:0 4px 12px rgba(92,51,23,0.3);">🏨 Book Stay at Destination →</button>
+</div>
+    </div>
+</div>
+
+
+<script>
+// ─────────────────────────────────────────────
+// ROUTES DATABASE — comprehensive mock data
+// ─────────────────────────────────────────────
+const routesDB = {
+    "Delhi-Manali": [
+        { type:"Bus",    operator:"Volvo AC Sleeper",      time:"22:00","arrive":"06:30", duration:"8h 30m", seat:"AC Sleeper",   price:850,  seats:8,  featured:false },
+        { type:"Bus",    operator:"Himachal Express",      time:"20:00","arrive":"04:30", duration:"8h 30m", seat:"AC Sleeper",   price:1200, seats:3,  featured:true  },
+        { type:"Bus",    operator:"Budget Seater",         time:"06:00","arrive":"14:00", duration:"8h",     seat:"Non-AC Seat",  price:380,  seats:22, featured:false },
+        { type:"Bus",    operator:"Deluxe Semi-Sleeper",   time:"08:00","arrive":"17:00", duration:"9h",     seat:"Semi-Sleeper", price:620,  seats:14, featured:false },
+        { type:"Cab",    operator:"Shared Cab (5 seats)",  time:"05:00","arrive":"13:00", duration:"8h",     seat:"Shared",       price:950,  seats:4,  featured:false },
+        { type:"Flight", operator:"Air India (IXL)",       time:"07:00","arrive":"08:10", duration:"1h 10m", seat:"Economy",      price:4800, seats:60, featured:false },
+        { type:"Flight", operator:"IndiGo",                time:"11:00","arrive":"12:15", duration:"1h 15m", seat:"Economy",      price:4200, seats:45, featured:false },
+    ],
+    "Delhi-Chandigarh": [
+        { type:"Train",  operator:"Shatabdi Express",      time:"06:00","arrive":"10:30", duration:"4h 30m", seat:"Chair Car",    price:550,  seats:120, featured:true  },
+        { type:"Bus",    operator:"HRTC Volvo",            time:"05:00","arrive":"09:30", duration:"4h 30m", seat:"AC Seater",    price:350,  seats:18,  featured:false },
+        { type:"Train",  operator:"Local Express",         time:"07:15","arrive":"12:00", duration:"4h 45m", seat:"2nd Class",    price:175,  seats:200, featured:false },
+        { type:"Bus",    operator:"Private AC Coach",      time:"08:00","arrive":"12:30", duration:"4h 30m", seat:"AC Seater",    price:420,  seats:12,  featured:false },
+        { type:"Cab",    operator:"Outstation Cab",        time:"07:00","arrive":"11:30", duration:"4h 30m", seat:"Private",      price:2800, seats:4,   featured:false },
+    ],
+    "Delhi-Jaipur": [
+        { type:"Bus",    operator:"RSRTC Volvo",           time:"07:00","arrive":"12:00", duration:"5h",     seat:"AC Seater",    price:395,  seats:20,  featured:false },
+        { type:"Train",  operator:"Rajdhani Express",      time:"06:00","arrive":"11:30", duration:"5h 30m", seat:"3AC",          price:620,  seats:80,  featured:true  },
+        { type:"Bus",    operator:"Non-AC Budget",         time:"06:00","arrive":"11:00", duration:"5h",     seat:"Seater",       price:185,  seats:40,  featured:false },
+        { type:"Train",  operator:"Intercity Express",     time:"15:00","arrive":"20:00", duration:"5h",     seat:"Chair Car",    price:310,  seats:150, featured:false },
+        { type:"Bus",    operator:"AC Sleeper Overnight",  time:"22:00","arrive":"03:00", duration:"5h",     seat:"AC Sleeper",   price:950,  seats:6,   featured:false },
+        { type:"Flight", operator:"IndiGo",                time:"09:00","arrive":"10:05", duration:"1h 5m",  seat:"Economy",      price:3200, seats:90,  featured:false },
+    ],
+    "Delhi-Manali-Flight": [],
+    "Delhi-Varanasi": [
+        { type:"Train",  operator:"Kashi Vishwanath Exp",  time:"18:00","arrive":"06:00", duration:"12h",    seat:"Sleeper",      price:310,  seats:200, featured:false },
+        { type:"Train",  operator:"Vande Bharat",          time:"08:00","arrive":"16:00", duration:"8h",     seat:"Chair Car",    price:1450, seats:90,  featured:true  },
+        { type:"Bus",    operator:"AC Volvo Sleeper",      time:"20:00","arrive":"08:00", duration:"12h",    seat:"AC Sleeper",   price:850,  seats:10,  featured:false },
+        { type:"Flight", operator:"Air India",             time:"07:00","arrive":"08:15", duration:"1h 15m", seat:"Economy",      price:3800, seats:50,  featured:false },
+    ],
+    "Mumbai-Goa": [
+        { type:"Bus",    operator:"Paulo Travels",         time:"23:00","arrive":"09:00", duration:"10h",    seat:"AC Sleeper",   price:1200, seats:8,   featured:true  },
+        { type:"Bus",    operator:"Kadamba AC",            time:"21:00","arrive":"07:00", duration:"10h",    seat:"AC Sleeper",   price:900,  seats:14,  featured:false },
+        { type:"Bus",    operator:"Non-AC Seater",         time:"07:00","arrive":"17:00", duration:"10h",    seat:"Seater",       price:430,  seats:28,  featured:false },
+        { type:"Train",  operator:"Konkan Kanya Express",  time:"22:00","arrive":"09:00", duration:"11h",    seat:"Sleeper",      price:380,  seats:150, featured:false },
+        { type:"Flight", operator:"IndiGo",                time:"06:00","arrive":"07:20", duration:"1h 20m", seat:"Economy",      price:3200, seats:100, featured:false },
+        { type:"Flight", operator:"SpiceJet",              time:"16:00","arrive":"17:20", duration:"1h 20m", seat:"Economy",      price:2800, seats:80,  featured:false },
+    ],
+    "Bangalore-Goa": [
+        { type:"Bus",    operator:"SRS Travels",           time:"21:00","arrive":"08:00", duration:"11h",    seat:"AC Sleeper",   price:1100, seats:10,  featured:false },
+        { type:"Bus",    operator:"VRL Travels",           time:"22:00","arrive":"09:30", duration:"11h 30m",seat:"AC Sleeper",   price:1350, seats:6,   featured:true  },
+        { type:"Train",  operator:"Goa Express",           time:"15:00","arrive":"06:00", duration:"15h",    seat:"Sleeper",      price:440,  seats:120, featured:false },
+        { type:"Flight", operator:"Air India",             time:"06:30","arrive":"07:45", duration:"1h 15m", seat:"Economy",      price:2900, seats:65,  featured:false },
+    ],
+    "Bangalore-Chennai": [
+        { type:"Bus",    operator:"KPN Travels",           time:"22:00","arrive":"06:00", duration:"8h",     seat:"AC Sleeper",   price:780,  seats:12,  featured:false },
+        { type:"Train",  operator:"Shatabdi Express",      time:"06:00","arrive":"11:00", duration:"5h",     seat:"Chair Car",    price:620,  seats:90,  featured:true  },
+        { type:"Bus",    operator:"Non-AC Seater",         time:"05:00","arrive":"13:00", duration:"8h",     seat:"Seater",       price:310,  seats:35,  featured:false },
+        { type:"Flight", operator:"IndiGo",                time:"08:00","arrive":"09:05", duration:"1h 5m",  seat:"Economy",      price:2400, seats:100, featured:false },
+    ],
+    "Mumbai-Pune": [
+        { type:"Bus",    operator:"Shivneri AC",           time:"07:00","arrive":"10:30", duration:"3h 30m", seat:"AC Seater",    price:320,  seats:25,  featured:true  },
+        { type:"Train",  operator:"Deccan Express",        time:"06:25","arrive":"09:30", duration:"3h 5m",  seat:"Chair Car",    price:185,  seats:180, featured:false },
+        { type:"Bus",    operator:"Budget Non-AC",         time:"08:00","arrive":"12:00", duration:"4h",     seat:"Seater",       price:120,  seats:50,  featured:false },
+        { type:"Cab",    operator:"Ola Outstation",        time:"Anytime","arrive":"–",   duration:"~3h",    seat:"Private 4+1", price:1800, seats:4,   featured:false },
+    ],
+    "Hyderabad-Pune": [
+        { type:"Bus",    operator:"Orange Travels",        time:"18:00","arrive":"08:00", duration:"14h",    seat:"AC Sleeper",   price:1600, seats:7,   featured:true  },
+        { type:"Bus",    operator:"IntrCity SmartBus",     time:"20:00","arrive":"10:00", duration:"14h",    seat:"AC Seater",    price:1100, seats:20,  featured:false },
+        { type:"Train",  operator:"Hussain Sagar Exp",     time:"17:00","arrive":"07:00", duration:"14h",    seat:"Sleeper",      price:490,  seats:180, featured:false },
+        { type:"Flight", operator:"IndiGo",                time:"07:00","arrive":"08:30", duration:"1h 30m", seat:"Economy",      price:3100, seats:70,  featured:false },
+    ],
+    "Kolkata-Darjeeling": [
+        { type:"Train",  operator:"Darjeeling Mail",       time:"22:00","arrive":"08:00", duration:"10h",    seat:"Sleeper",      price:270,  seats:160, featured:false },
+        { type:"Bus",    operator:"North Bengal Travels",  time:"20:00","arrive":"06:00", duration:"10h",    seat:"Semi-Sleeper", price:380,  seats:30,  featured:false },
+        { type:"Bus",    operator:"AC Volvo Coach",        time:"21:00","arrive":"07:00", duration:"10h",    seat:"AC Sleeper",   price:750,  seats:14,  featured:true  },
+    ],
+    "Amritsar-Manali": [
+        { type:"Bus",    operator:"HPTDC Deluxe",          time:"06:00","arrive":"15:00", duration:"9h",     seat:"AC Seater",    price:620,  seats:18,  featured:true  },
+        { type:"Bus",    operator:"Private Volvo",         time:"22:00","arrive":"07:00", duration:"9h",     seat:"AC Sleeper",   price:850,  seats:10,  featured:false },
+        { type:"Cab",    operator:"Shared Cab",            time:"05:30","arrive":"14:30", duration:"9h",     seat:"Shared",       price:700,  seats:4,   featured:false },
+    ],
+    "Chandigarh-Manali": [
+        { type:"Bus",    operator:"HRTC Volvo",            time:"05:30","arrive":"14:30", duration:"9h",     seat:"AC Seater",    price:520,  seats:22,  featured:false },
+        { type:"Bus",    operator:"Luxury Sleeper",        time:"22:00","arrive":"07:00", duration:"9h",     seat:"AC Sleeper",   price:780,  seats:12,  featured:true  },
+        { type:"Cab",    operator:"Outstation Cab",        time:"06:00","arrive":"14:00", duration:"8h",     seat:"Private",      price:3200, seats:4,   featured:false },
+    ],
+    "Dehradun-Manali": [
+        { type:"Bus",    operator:"HPTDC Bus",             time:"06:00","arrive":"16:00", duration:"10h",    seat:"AC Seater",    price:590,  seats:16,  featured:false },
+        { type:"Cab",    operator:"Private Cab",           time:"05:00","arrive":"14:00", duration:"9h",     seat:"Private",      price:3500, seats:4,   featured:true  },
+    ],
+    "Shimla-Manali": [
+        { type:"Bus",    operator:"HRTC Regular",          time:"07:00","arrive":"16:00", duration:"9h",     seat:"Non-AC Seat",  price:340,  seats:30,  featured:false },
+        { type:"Bus",    operator:"Luxury Coach",          time:"06:00","arrive":"15:00", duration:"9h",     seat:"AC Seater",    price:580,  seats:18,  featured:true  },
+        { type:"Cab",    operator:"Shared Cab",            time:"06:30","arrive":"15:30", duration:"9h",     seat:"Shared",       price:600,  seats:5,   featured:false },
+    ],
+    "Ludhiana-Manali": [
+        { type:"Bus",    operator:"Private Volvo",         time:"21:00","arrive":"07:00", duration:"10h",    seat:"AC Sleeper",   price:900,  seats:10,  featured:true  },
+        { type:"Bus",    operator:"Budget Non-AC",         time:"06:00","arrive":"17:00", duration:"11h",    seat:"Seater",       price:420,  seats:28,  featured:false },
+        { type:"Cab",    operator:"Shared Cab",            time:"05:30","arrive":"15:30", duration:"10h",    seat:"Shared",       price:750,  seats:4,   featured:false },
+    ],
+};
+
+// ─────────────────────────────────────────────
+// PAGE INIT
+// ─────────────────────────────────────────────
+const params = new URLSearchParams(window.location.search);
+
+function normalizeDestinationName(value) {
+    const raw = (value || "").trim();
+    const cleaned = raw.toLowerCase().replace(/\s+/g, " ");
+    const destinationMap = {
+        punjab: "Punjab",
+        kashmir: "Kashmir",
+        uttarakhand: "Uttarakhand",
+        rajasthan: "Rajasthan",
+        kerala: "Kerala",
+        himachal: "Himachal",
+        "himachal pradesh": "Himachal",
+        goa: "Goa",
+        sikkim: "Sikkim",
+        meghalaya: "Meghalaya",
+        ladakh: "Ladakh"
+    };
+    return destinationMap[cleaned] || (raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : "Kashmir");
+}
+
+let destination = normalizeDestinationName(
+    params.get("destination")
+    || params.get("dest")
+    || localStorage.getItem("bookingDestination")
+    || "Kashmir"
+);
+
+localStorage.setItem("bookingDestination", destination);
+
+document.getElementById("destinationDisplay").textContent = destination;
+document.getElementById("sideDestination").textContent = destination;
+
+// Set default date to tomorrow
+const tomorrow = new Date();
+tomorrow.setDate(tomorrow.getDate() + 1);
+document.getElementById("travelDate").value = tomorrow.toISOString().split("T")[0];
+document.getElementById("travelDate").min = new Date().toISOString().split("T")[0];
+updateSideDate();
+
+let allOptions = [];
+let currentLocation = "";
+
+// ─────────────────────────────────────────────
+// ROUTE GENERATION
+// ─────────────────────────────────────────────
+function getRoutes(from, to) {
+    const key = `${from}-${to}`;
+    if (routesDB[key]) return routesDB[key].map(r => ({...r, route:`${from} → ${to}`}));
+
+    // Generic fallback with varied options
+    return [
+        { type:"Bus",    operator:"Superfast Coach",   time:"22:00", arrive:"07:00", duration:"9h",     seat:"AC Sleeper",  price:1100, seats:12, route:`${from} → ${to}`, featured:false },
+        { type:"Bus",    operator:"Budget Seater",     time:"06:00", arrive:"15:00", duration:"9h",     seat:"Non-AC Seat", price:480,  seats:30, route:`${from} → ${to}`, featured:false },
+        { type:"Train",  operator:"Express Train",     time:"10:00", arrive:"20:00", duration:"10h",    seat:"Sleeper",     price:550,  seats:150,route:`${from} → ${to}`, featured:false },
+        { type:"Cab",    operator:"Outstation Cab",    time:"Flexible",arrive:"–",   duration:"Varies", seat:"Private",    price:3200, seats:4,  route:`${from} → ${to}`, featured:false },
+    ];
+}
+
+// ─────────────────────────────────────────────
+// DISPLAY
+// ─────────────────────────────────────────────
+const typeIcons = { Bus:"🚌", Train:"🚂", Flight:"✈️", Cab:"🚖" };
+
+function displayResults(data) {
+    const container = document.getElementById("resultsContainer");
+    const resultsInfo = document.getElementById("resultsInfo");
+    const sideCount = document.getElementById("sideCount");
+
+    if (data.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><p>No routes match your filters. Try adjusting them.</p></div>`;
+        resultsInfo.innerHTML = `<strong>0</strong> results`;
+        sideCount.textContent = "0 results";
+        return;
+    }
+
+    const pax = parseInt(document.getElementById("passengerCount").value) || 1;
+
+    container.innerHTML = data.map((item, i) => {
+        const typeLower = item.type.toLowerCase();
+        const seatsText = item.seats <= 5
+            ? `<div class="seats-left">⚠️ Only ${item.seats} seats left</div>`
+            : `<div class="seats-ok">✓ ${item.seats} seats available</div>`;
+
+        return `
+        <div class="travel-card ${item.featured ? 'featured' : ''}" style="animation-delay:${i * 0.05}s">
+            ${item.featured ? '<div class="featured-ribbon">TOP PICK</div>' : ''}
+
+            <div class="type-icon-col ${typeLower}">${typeIcons[item.type] || '🚌'}</div>
+
+            <div class="card-details">
+                <div class="card-top-row">
+                    <span class="card-operator">${item.operator}</span>
+                    <span class="type-badge ${typeLower}">${item.type}</span>
+                </div>
+                <div class="card-meta">
+                    <div class="meta-item"><span class="meta-icon">🪑</span><span class="meta-bold">${item.seat}</span></div>
+                    <div class="meta-item"><span class="meta-icon">📍</span>${item.route}</div>
+                    <div class="meta-item"><span class="meta-icon">⏱</span>${item.duration}</div>
+                </div>
+            </div>
+
+            <div class="card-timing">
+                <div class="timing-row">
+                    <div class="time-block">
+                        <div class="time-value">${item.time}</div>
+                        <div class="time-label">Depart</div>
+                    </div>
+                    <div class="duration-block">
+                        <div class="duration-line"></div>
+                        <div class="duration-text">${item.duration}</div>
+                    </div>
+                    <div class="time-block">
+                        <div class="time-value">${item.arrive || '–'}</div>
+                        <div class="time-label">Arrive</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-action">
+                <div class="price-main">₹${item.price.toLocaleString('en-IN')}</div>
+                <div class="price-sub">per person</div>
+                ${seatsText}
+                <button class="book-btn" onclick="openBookingModal(${JSON.stringify(item).replace(/"/g, '&quot;')})">
+                    Book Now →
+                </button>
+            </div>
+        </div>`;
+    }).join('');
+
+    resultsInfo.innerHTML = `<strong>${data.length}</strong> route${data.length !== 1 ? 's' : ''} found`;
+    sideCount.textContent = `${data.length} route${data.length !== 1 ? 's' : ''}`;
+}
+
+// ─────────────────────────────────────────────
+// FILTER + SORT
+// ─────────────────────────────────────────────
+function applyFilters() {
+    if (!currentLocation) return;
+
+    let filtered = [...allOptions];
+
+    // Type filters
+    const types = [];
+    if (document.getElementById("busFilter").checked)    types.push("Bus");
+    if (document.getElementById("trainFilter").checked)  types.push("Train");
+    if (document.getElementById("flightFilter").checked) types.push("Flight");
+    if (document.getElementById("cabFilter").checked)    types.push("Cab");
+    if (types.length > 0) filtered = filtered.filter(o => types.includes(o.type));
+
+    // Price filter
+    const priceVal = document.querySelector('input[name="priceFilter"]:checked')?.value;
+    if (priceVal) {
+        if (priceVal === "under500")       filtered = filtered.filter(o => o.price < 500);
+        else if (priceVal === "500-1200")  filtered = filtered.filter(o => o.price >= 500 && o.price <= 1200);
+        else if (priceVal === "1200-4000") filtered = filtered.filter(o => o.price >= 1200 && o.price <= 4000);
+        else if (priceVal === "above4000") filtered = filtered.filter(o => o.price > 4000);
+    }
+
+    // Class filter
+    const classVal = document.querySelector('input[name="classFilter"]:checked')?.value;
+    if (classVal) {
+        if (classVal === "sleeper") filtered = filtered.filter(o => o.seat.toLowerCase().includes("sleeper"));
+        else if (classVal === "seater") filtered = filtered.filter(o => o.seat.toLowerCase().includes("seat") || o.seat.toLowerCase().includes("chair") || o.seat.toLowerCase().includes("class"));
+        else if (classVal === "ac") filtered = filtered.filter(o => o.seat.toLowerCase().includes("ac") || o.seat.toLowerCase().includes("executive") || o.type === "Flight");
+    }
+
+    // Sort
+    const sortVal = document.getElementById("sortPrice").value;
+    if (sortVal === "low")       filtered.sort((a,b) => a.price - b.price);
+    else if (sortVal === "high") filtered.sort((a,b) => b.price - a.price);
+    else if (sortVal === "duration") filtered.sort((a,b) => parseDuration(a.duration) - parseDuration(b.duration));
+    else if (sortVal === "departure") filtered.sort((a,b) => parseTime(a.time) - parseTime(b.time));
+    else {
+        // Default: featured first, then by price
+        filtered.sort((a,b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.price - b.price);
+    }
+
+    displayResults(filtered);
+}
+
+function parseDuration(d) {
+    const m = d.match(/(\d+)h(?:\s*(\d+)m)?/);
+    if (!m) return 9999;
+    return parseInt(m[1]) * 60 + (parseInt(m[2]) || 0);
+}
+function parseTime(t) {
+    const m = t.match(/(\d+):(\d+)/);
+    if (!m) return 9999;
+    return parseInt(m[1]) * 60 + parseInt(m[2]);
+}
+
+// ─────────────────────────────────────────────
+// EVENT LISTENERS
+// ─────────────────────────────────────────────
+document.getElementById("currentLocationSelect").addEventListener("change", function() {
+    currentLocation = this.value;
+    document.getElementById("currentLocationDisplay").textContent = currentLocation || "Select Origin";
+    document.getElementById("sideFrom").textContent = currentLocation || "—";
+
+    if (currentLocation) {
+        allOptions = getRoutes(currentLocation, destination);
+        applyFilters();
+    } else {
+        document.getElementById("resultsContainer").innerHTML =
+            `<div class="empty-state"><div class="empty-icon">🗺️</div><p>Select your departure city above.</p></div>`;
+    }
+});
+
+document.querySelectorAll('input[name="priceFilter"], input[name="classFilter"]')
+    .forEach(r => r.addEventListener("change", applyFilters));
+["busFilter","trainFilter","flightFilter","cabFilter"].forEach(id =>
+    document.getElementById(id).addEventListener("change", applyFilters));
+document.getElementById("sortPrice").addEventListener("change", applyFilters);
+
+document.getElementById("passengerCount").addEventListener("change", function() {
+    document.getElementById("sidePax").textContent = `${this.value} person${this.value > 1 ? 's' : ''}`;
+    if (currentLocation) applyFilters();
+});
+
+document.getElementById("travelDate").addEventListener("change", updateSideDate);
+
+function updateSideDate() {
+    const val = document.getElementById("travelDate").value;
+    if (val) {
+        const d = new Date(val);
+        document.getElementById("sideDate").textContent = d.toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+    }
+}
+
+document.getElementById("clearFilters").addEventListener("click", () => {
+    document.querySelectorAll('input[name="priceFilter"], input[name="classFilter"]').forEach(r => r.checked = false);
+    ["busFilter","trainFilter","flightFilter","cabFilter"].forEach(id => document.getElementById(id).checked = false);
+    document.getElementById("sortPrice").value = "";
+    if (currentLocation) applyFilters();
+});
+
+// ─────────────────────────────────────────────
+// BOOKING MODAL
+// ─────────────────────────────────────────────
+function openBookingModal(item) {
+    const pax = parseInt(document.getElementById("passengerCount").value) || 1;
+    const base = item.price * pax;
+    const conv = Math.round(base * 0.04);
+    const total = base + conv;
+    const date = document.getElementById("travelDate").value;
+    const dateStr = date ? new Date(date).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) : "—";
+
+    // Sidebar calculator
+    document.getElementById("selectedTicketCard").classList.add("visible");
+    document.getElementById("selectedTicketName").textContent = item.operator;
+    document.getElementById("selectedTicketRoute").textContent = `${item.route} · ${item.seat}`;
+    document.getElementById("paxCountBreakdown").textContent = pax;
+    document.getElementById("baseFareBreakdown").textContent = `₹${base.toLocaleString('en-IN')}`;
+    document.getElementById("convFeeBreakdown").textContent = `₹${conv.toLocaleString('en-IN')}`;
+    document.getElementById("totalBreakdown").textContent = `₹${total.toLocaleString('en-IN')}`;
+
+    // Modal
+    document.getElementById("modalDetails").innerHTML = `
+        <b>Operator</b>: ${item.operator}<br>
+        <b>Route</b>: ${item.route}<br>
+        <b>Date</b>: ${dateStr}<br>
+        <b>Departure</b>: ${item.time} &nbsp;→&nbsp; ${item.arrive || '–'}<br>
+        <b>Seat Type</b>: ${item.seat}<br>
+        <b>Passengers</b>: ${pax}<br>
+        <b>Base Fare</b>: ₹${base.toLocaleString('en-IN')}<br>
+        <b>Convenience Fee</b>: ₹${conv.toLocaleString('en-IN')}<br>
+        <b style="font-size:1.05rem">Total Payable</b>: <b style="color:var(--brown-700);font-size:1.1rem">₹${total.toLocaleString('en-IN')}</b>
+    `;
+    document.getElementById("bookingModal").style.display = "flex";
+}
+
+function closeModal() {
+    document.getElementById("bookingModal").style.display = "none";
+}
+
+function goToStay() {
+    const dest = destination || "Unknown";
+    window.location.href = `/stay?destination=${encodeURIComponent(dest)}`;
+}
+
+function goToStay() {
+    const dest = destination || "Unknown";
+    window.location.href = `/stay?destination=${encodeURIComponent(dest)}`;
+}
+
+function goToStay() {
+    const dest = destination || "Unknown";
+    window.location.href = `/stay?destination=${encodeURIComponent(dest)}`;
+}
+
+// Close modal on overlay click
+document.getElementById("bookingModal").addEventListener("click", function(e) {
+    if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>

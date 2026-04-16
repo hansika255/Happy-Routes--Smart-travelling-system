@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Rajasthan – Happy Routes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+  <base href="/static/">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --burgundy:#6b1a2e; --sand:#e8c97a; --rose:#c25b7a; --parchment:#fdf4e3; --terracotta:#c4622d; }
+    body {
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
+      background-image:url('/static/images/rajasthan-bg.jpg');
+      background-size:cover; background-position:center; background-attachment:fixed;
+      font-family:'Lato',sans-serif;
+    }
+    .overlay { position:fixed;inset:0;background:linear-gradient(145deg,rgba(80,10,30,0.7) 0%,rgba(150,60,20,0.35) 60%,rgba(80,30,10,0.55) 100%); }
+    .card {
+      position:relative;z-index:2;
+      background:rgba(40,8,18,0.58);
+      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      border:1px solid rgba(232,201,122,0.25);
+      border-radius:0;padding:52px 50px 46px;
+      width:min(490px,92vw);text-align:center;
+      box-shadow:0 0 80px rgba(100,20,40,0.5),inset 0 0 60px rgba(232,201,122,0.04);
+      animation:rise 0.8s cubic-bezier(.22,1,.36,1) both;
+    }
+    /* ornate corner brackets */
+    .card::before,.card::after {
+      content:''; position:absolute; width:24px; height:24px;
+      border-color:var(--sand); border-style:solid; opacity:0.5;
+    }
+    .card::before { top:12px;left:12px; border-width:2px 0 0 2px; }
+    .card::after  { bottom:12px;right:12px; border-width:0 2px 2px 0; }
+    @keyframes rise { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+    .back-link { position:absolute;top:18px;left:22px;color:var(--sand);font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;opacity:0.75;transition:opacity 0.2s; }
+    .back-link:hover{opacity:1;}
+    .crown { font-size:1.6rem; margin-bottom:14px; display:block; }
+    h1 {
+      font-family:'Cinzel',serif; font-size:3rem; font-weight:600;
+      color:var(--sand); letter-spacing:4px; line-height:1;
+      text-shadow:0 2px 20px rgba(0,0,0,0.5); margin-bottom:6px;
+    }
+    .tagline { font-size:0.75rem; letter-spacing:0.22em; text-transform:uppercase; color:var(--rose); margin-bottom:36px; }
+    .divider { display:flex;align-items:center;gap:10px;margin-bottom:30px;color:var(--sand);opacity:0.5; }
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--sand);opacity:0.5;}
+    .places-label { font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--sand);margin-bottom:14px;opacity:0.8; }
+    .places-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:26px; }
+    .place-link {
+      display:block;padding:13px 14px;
+      background:rgba(232,201,122,0.08);border:1px solid rgba(232,201,122,0.2);
+      border-radius:1px;color:var(--parchment);text-decoration:none;
+      font-size:0.84rem;font-weight:300;
+      transition:background 0.2s,transform 0.2s;
+      animation:rise 0.8s cubic-bezier(.22,1,.36,1) both;
+    }
+    .place-link:nth-child(1){animation-delay:.1s} .place-link:nth-child(2){animation-delay:.15s}
+    .place-link:nth-child(3){animation-delay:.2s}  .place-link:nth-child(4){animation-delay:.25s}
+    .place-link:nth-child(5){animation-delay:.3s}  .place-link:nth-child(6){animation-delay:.35s}
+    .place-link .icon{font-size:1.1rem;display:block;margin-bottom:4px;}
+    .place-link:hover{background:rgba(232,201,122,0.18);transform:translateY(-3px);}
+    .budget-btn {
+      display:block;width:100%;margin-top:6px;padding:16px;
+      background:linear-gradient(135deg,var(--terracotta),var(--sand));
+      border:none;border-radius:1px;cursor:pointer;
+      font-family:'Lato',sans-serif;font-size:0.85rem;font-weight:400;
+      letter-spacing:0.14em;text-transform:uppercase;color:#1a0800;
+      text-decoration:none;
+      box-shadow:0 4px 20px rgba(196,98,45,0.4);
+      transition:transform 0.2s,box-shadow 0.2s;
+      animation:rise 0.8s 0.4s cubic-bezier(.22,1,.36,1) both;
+    }
+    .budget-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(196,98,45,0.5);}
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="card">
+    <a href="/" class="back-link">← All Destinations</a>
+    <span class="crown">👑</span>
+    <h1>Rajasthan</h1>
+    <p class="tagline">Land of Kings</p>
+    <div class="divider">✦</div>
+    <p class="places-label">Must Visit Places</p>
+    <div class="places-grid">
+      <a href="/places-rajasthan/jaipur" class="place-link"><span class="icon">🏯</span>Jaipur</a>
+      <a href="/places-rajasthan/jodhpur" class="place-link"><span class="icon">💙</span>Jodhpur</a>
+      <a href="/places-rajasthan/udaipur" class="place-link"><span class="icon">🌊</span>Udaipur</a>
+      <a href="/places-rajasthan/jaisalmer" class="place-link"><span class="icon">🐪</span>Jaisalmer</a>
+      <a href="/places-rajasthan/pushkar" class="place-link"><span class="icon">🌸</span>Pushkar</a>
+      <a href="/places-rajasthan/ranthambore" class="place-link"><span class="icon">🐆</span>Ranthambore</a>
+    </div>
+    <a href="/budget?place=rajasthan" class="budget-btn">💰 Budget Buddy</a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,437 @@
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+.home-page {
+  background-image: url("images/bg.jpg");
+  background-size: cover;
+  background-position: center;
+  height: 100vh;
+}
+
+
+.overlay {
+  background-color: rgba(255, 255, 255, 0.7);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.tagline {
+  background-color: #555;
+  color: white;
+  padding: 10px 20px;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.title {
+  font-size: 80px;
+  color: #3b2a1a;
+  margin: 20px 0;
+}
+
+.dropdown {
+  padding: 10px;
+  font-size: 16px;
+  margin-top: 20px;
+}
+/* Destination dropdown as big brown button */
+#destination {
+  background-color: #3b2416;   /* brown */
+  color: #fff;
+  border: none;
+  padding: 16px 50px;          /* bigger button */
+  font-size: 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.3s ease;
+
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  text-align: center;
+
+  background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='18' viewBox='0 0 24 24' width='18' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 18px center;
+  background-size: 18px;
+}
+
+/* Hover effect */
+#destination:hover {
+  background-color: #5a3a24;
+}
+
+/* Dropdown options */
+#destination option {
+  background-color: #3b2416;
+  color: #fff;
+}
+
+/* Punjab Page Background */
+.punjab-page {
+    min-height: 100vh;
+    background-image: url("images/punjab-bg.jpg"); /* 👈 YOUR DURA/PAPER BG IMAGE */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Heading */
+.punjab-page h1 {
+    font-size: 48px;
+    color: #3b2416;
+    margin-bottom: 40px;
+    font-family: 'Georgia', serif;
+}
+
+/* Buttons container */
+.button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Buttons styling */
+.button-group button {
+    background-color: #3b2416;   /* brown */
+    color: #fff;
+    border: none;
+    padding: 14px 40px;
+    font-size: 18px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: 0.3s ease;
+}
+
+/* Hover effect */
+.button-group button:hover {
+    background-color: #5a3a28;
+    transform: scale(1.05);
+}
+
+
+/* Budget.html */
+.budget {
+  background: url("images/budget-buddy.jpg") no-repeat center center;
+  background-size: cover;
+  min-height: 1vh;
+}
+
+.budget-wrapper {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding-top: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.budget-title {
+  font-size: 48px;
+  font-weight: 800;
+  margin-bottom: 40px;
+}
+
+.budget-title span {
+  font-weight: 900;
+}
+
+.budget-dropdown {
+  width: 100%;
+  padding: 24px;
+  margin-bottom: 28px;
+  border-radius: 45px;
+  background-color: #5f5e5c;
+  color: white;
+  font-size: 16px;
+  border: none;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  text-align: center;
+  cursor: pointer;
+
+  background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='20' viewBox='0 0 24 24' width='20' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 30px center;
+  background-size: 20px;
+}
+
+.budget-dropdown option {
+  background: #5f5e5c;
+  color: white;
+}
+
+/*kahsmiri page style*/
+.kashmir-page {
+    min-height: 100vh;
+    background-image: url("images/punjab-bg.jpg"); /* 👈 YOUR DURA/PAPER BG IMAGE */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Heading */
+.kashmir-page h1 {
+    font-size: 48px;
+    color: #3b2416;
+    margin-bottom: 40px;
+    font-family: 'Georgia', serif;
+}
+
+/* Buttons container */
+.button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Buttons styling */
+.button-group button {
+    background-color: #3b2416;   /* brown */
+    color: #fff;
+    border: none;
+    padding: 14px 40px;
+    font-size: 18px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: 0.3s ease;
+}
+
+/* Hover effect */
+.button-group button:hover {
+    background-color: #5a3a28;
+    transform: scale(1.05);
+}
+/*uttarakhand page style*/
+.uttarakhand-page {
+    min-height: 100vh;
+    background-image: url("images/punjab-bg.jpg"); /* 👈 YOUR DURA/PAPER BG IMAGE */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Heading */
+.uttarakhand-page h1 {
+    font-size: 48px;
+    color: #3b2416;
+    margin-bottom: 40px;
+    font-family: 'Georgia', serif;
+}
+
+/* Buttons container */
+.button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Buttons styling */
+.button-group button {
+    background-color: #3b2416;   /* brown */
+    color: #fff;
+    border: none;
+    padding: 14px 40px;
+    font-size: 18px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: 0.3s ease;
+}
+
+/* Hover effect */
+.button-group button:hover {
+    background-color: #5a3a28;
+    transform: scale(1.05);
+}
+/*summary page and budget  style*/
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Poppins", sans-serif;
+}
+
+.budget {
+  background: #f6f1ec;
+}
+
+.budget-wrapper {
+  max-width: 520px;
+  margin: 60px auto;
+  background: white;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.budget-dropdown {
+  width: 100%;
+  padding: 12px 14px;
+  margin-top: 15px;
+  border-radius: 25px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+}
+
+.budget-title {
+  text-align: center;
+  margin-bottom: 25px;
+}
+#goToBookingBtn {
+    margin-top: 25px;
+    padding: 12px 22px;
+    background-color: #8b5e3c; /* brown */
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+#goToBookingBtn:hover {
+    background-color: #70492f;
+}
+
+/* =========================
+   BOOKING PAGE STYLES
+   ========================= */
+
+.booking-header {
+    background-color: #ffffff;
+    padding: 30px;
+    border-bottom: 1px solid #ddd;
+}
+
+.booking-header h1 {
+    margin-bottom: 6px;
+}
+
+.booking-header p {
+    color: #666;
+}
+
+/* FILTER BAR */
+.price-filter-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #fff;
+    padding: 15px 30px;
+    position: sticky;
+    top: 0;
+    border-bottom: 1px solid #ddd;
+    z-index: 5;
+}
+
+.price-filter-options label {
+    margin-left: 15px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.filter-title {
+    font-weight: 600;
+}
+
+#clearPriceFilter {
+    margin-left: 20px;
+    padding: 6px 14px;
+    background-color: #3b6ea5; /* blue */
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+#clearPriceFilter:hover {
+    background-color: #2f5c8a;
+}
+
+/* RESULTS */
+.booking-results {
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* CARD */
+.travel-card {
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.travel-type {
+    display: inline-block;
+    background-color: #efe7d8;
+    color: #5a4a2f;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.travel-details p {
+    font-size: 14px;
+    color: #555;
+    margin-top: 4px;
+}
+
+.travel-price {
+    text-align: right;
+}
+
+.travel-price .price {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.book-btn {
+    margin-top: 10px;
+    padding: 10px 18px;
+    background-color: #8b5e3c; /* brown */
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.book-btn:hover {
+    background-color: #70492f;
+}
+#sortPrice {
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    background-color: #fff;
+    margin-left: 15px;
+}

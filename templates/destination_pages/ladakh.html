@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ladakh – Happy Routes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400&display=swap" rel="stylesheet">
+  <base href="/static/">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --rust:#b84c1a; --amber:#e8962a; --sky:#a8cce8; --dust:#f2e8d8; --dark:#1a0e06; }
+    body {
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
+      background-image:url('/static/images/ladakh-bg.jpg');
+      background-size:cover; background-position:center; background-attachment:fixed;
+      font-family:'Barlow',sans-serif;
+    }
+    .overlay { position:fixed;inset:0;background:linear-gradient(155deg,rgba(40,15,5,0.7) 0%,rgba(100,40,10,0.35) 55%,rgba(10,20,40,0.55) 100%); }
+    .card {
+      position:relative;z-index:2;
+      background:rgba(26,14,6,0.55);
+      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      border-top:3px solid var(--rust);
+      border:1px solid rgba(232,150,42,0.22); border-radius:3px;
+      padding:50px 48px 44px; width:min(490px,92vw); text-align:center;
+      box-shadow:0 0 70px rgba(100,30,5,0.45);
+      animation:rise 0.8s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes rise { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+    .back-link { position:absolute;top:18px;left:22px;color:var(--amber);font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;opacity:0.75;transition:opacity 0.2s; }
+    .back-link:hover{opacity:1;}
+    .flags { font-size:1.4rem; margin-bottom:12px; display:block; letter-spacing:3px; }
+    h1 {
+      font-family:'Bebas Neue',sans-serif; font-size:5rem; font-weight:400;
+      color:var(--dust); letter-spacing:5px; line-height:0.9;
+      text-shadow:4px 4px 0 rgba(184,76,26,0.4); margin-bottom:6px;
+    }
+    .tagline { font-size:0.78rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--amber); margin-bottom:36px; }
+    .divider { display:flex;align-items:center;gap:12px;margin-bottom:30px;color:var(--rust);opacity:0.6; }
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--rust);opacity:0.5;}
+    .places-label { font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--amber);margin-bottom:14px;opacity:0.8; }
+    .places-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:26px; }
+    .place-link {
+      display:block;padding:13px 14px;
+      background:rgba(232,150,42,0.08);border:1px solid rgba(232,150,42,0.2);
+      border-radius:2px;color:var(--dust);text-decoration:none;
+      font-size:0.84rem;font-weight:300;
+      transition:background 0.2s,transform 0.2s;
+      animation:rise 0.8s cubic-bezier(.22,1,.36,1) both;
+    }
+    .place-link:nth-child(1){animation-delay:.1s} .place-link:nth-child(2){animation-delay:.15s}
+    .place-link:nth-child(3){animation-delay:.2s}  .place-link:nth-child(4){animation-delay:.25s}
+    .place-link:nth-child(5){animation-delay:.3s}  .place-link:nth-child(6){animation-delay:.35s}
+    .place-link .icon{font-size:1.1rem;display:block;margin-bottom:4px;}
+    .place-link:hover{background:rgba(232,150,42,0.2);transform:translateY(-3px);}
+    .budget-btn {
+      display:block;width:100%;margin-top:6px;padding:16px;
+      background:linear-gradient(135deg,var(--rust),var(--amber));
+      border:none;border-radius:2px;cursor:pointer;
+      font-family:'Barlow',sans-serif;font-size:0.85rem;font-weight:400;
+      letter-spacing:0.16em;text-transform:uppercase;color:var(--dark);
+      text-decoration:none;
+      box-shadow:0 4px 20px rgba(184,76,26,0.4);
+      transition:transform 0.2s,box-shadow 0.2s;
+      animation:rise 0.8s 0.4s cubic-bezier(.22,1,.36,1) both;
+    }
+    .budget-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(184,76,26,0.5);}
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="card">
+    <a href="/" class="back-link">← All Destinations</a>
+    <span class="flags">🏔 ☀ 🏔</span>
+    <h1>Ladakh</h1>
+    <p class="tagline">Land of High Passes · 3500m+</p>
+    <div class="divider">✦</div>
+    <p class="places-label">Must Visit Places</p>
+    <div class="places-grid">
+      <a href="/places-ladakh/pangong" class="place-link"><span class="icon">🌊</span>Pangong Lake</a>
+      <a href="/places-ladakh/leh" class="place-link"><span class="icon">🏯</span>Leh Palace</a>
+      <a href="/places-ladakh/nubra" class="place-link"><span class="icon">🐪</span>Nubra Valley</a>
+      <a href="/places-ladakh/khardungla" class="place-link"><span class="icon">⛰</span>Khardung La</a>
+      <a href="/places-ladakh/diskit" class="place-link"><span class="icon">🗿</span>Diskit Monastery</a>
+      <a href="/places-ladakh/moriri" class="place-link"><span class="icon">🦅</span>Tso Moriri</a>
+    </div>
+    <a href="/budget?place=ladakh" class="budget-btn">💰 Budget Buddy</a>
+  </div>
+</body>
+</html>

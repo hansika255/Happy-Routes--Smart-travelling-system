@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Itinerary – Happy Routes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:#1c1410; --ink-mid:#4a3728; --ink-soft:#8a7060; --ink-muted:#b8a898;
+      --cream:#fdf9f4; --warm:#fffcf8; --parchment:#f5ede0; --blush:#fce9dc;
+      --border:#e8d8c4; --border-light:#f0e6d4;
+      --gold:#c9921a; --gold-light:#f7e9c0; --gold-pale:#fdf6e3;
+      --green:#2d6a4a; --green-light:#52b788; --green-pale:#e8f5ee;
+      --shadow-sm:0 1px 4px rgba(44,24,16,.06);
+      --shadow-md:0 4px 20px rgba(44,24,16,.10);
+      --shadow-lg:0 8px 36px rgba(44,24,16,.13);
+      --font-display:'Cormorant Garamond',serif;
+      --font-body:'DM Sans',sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:var(--font-body);background:var(--cream);color:var(--ink);min-height:100vh;}
+
+    /* ── HEADER ── */
+    .itin-header {
+      background: linear-gradient(150deg, #1c1008 0%, #3d2410 40%, #6b3e1a 80%, #c9921a 100%);
+      padding: 56px 40px 52px; position:relative; overflow:hidden;
+    }
+    .itin-header::before {
+      content:''; position:absolute; inset:0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(201,146,26,0.18) 0%, transparent 65%);
+    }
+    .itin-header::after {
+      content:''; position:absolute; bottom:-1px; left:0; right:0;
+      height:40px; background:var(--cream); border-radius:40px 40px 0 0;
+    }
+    .header-inner { position:relative; z-index:1; max-width:1100px; margin:0 auto; }
+    .back-link {
+      display:inline-flex; align-items:center; gap:6px;
+      color:rgba(255,255,255,0.6); font-size:0.75rem; letter-spacing:0.1em;
+      text-transform:uppercase; text-decoration:none; margin-bottom:20px;
+      transition:color 0.2s;
+    }
+    .back-link:hover { color:#fff; }
+    .header-eyebrow {
+      display:inline-block; background:rgba(201,146,26,0.25);
+      border:1px solid rgba(201,146,26,0.4); color:rgba(255,255,255,0.85);
+      font-size:0.7rem; font-weight:500; letter-spacing:0.16em; text-transform:uppercase;
+      padding:5px 14px; border-radius:999px; margin-bottom:16px;
+    }
+    .itin-header h1 {
+      font-family:var(--font-display); font-size:clamp(2.2rem,5vw,3.6rem);
+      font-weight:300; color:#fff; line-height:1.1; margin-bottom:8px;
+    }
+    .itin-header h1 em { font-style:italic; color:#f7d080; }
+    .header-meta {
+      display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:20px;
+    }
+    .meta-pill {
+      display:inline-flex; align-items:center; gap:7px;
+      background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2);
+      color:rgba(255,255,255,0.9); padding:7px 16px; border-radius:999px;
+      font-size:0.82rem; font-weight:400; backdrop-filter:blur(8px);
+    }
+    .meta-pill strong { font-weight:600; }
+
+    /* ── STEP BAR ── */
+    .step-bar {
+      background:var(--warm); border-bottom:1px solid var(--border-light);
+      padding:14px 40px;
+    }
+    .step-bar-inner {
+      max-width:1100px; margin:0 auto;
+      display:flex; align-items:center; gap:4px;
+    }
+    .step { display:flex; align-items:center; gap:6px; font-size:0.77rem; color:var(--ink-muted); }
+    .step.done { color:var(--green); }
+    .step.active { color:var(--ink); font-weight:600; }
+    .step-dot {
+      width:22px; height:22px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:0.65rem; font-weight:700;
+      border:2px solid currentColor; color:inherit; flex-shrink:0;
+    }
+    .step.done .step-dot { background:var(--green); border-color:var(--green); color:#fff; }
+    .step.active .step-dot { background:var(--gold); border-color:var(--gold); color:#fff; }
+    .step-line { width:32px; height:2px; background:var(--border); }
+    .step.done + .step-line { background:var(--green-light); }
+
+    /* ── LAYOUT ── */
+    .itin-layout {
+      max-width:1100px; margin:0 auto;
+      padding:36px 40px 70px;
+      display:grid; grid-template-columns:1fr 300px; gap:28px; align-items:start;
+    }
+
+    /* ── TRIP SUMMARY CARD ── */
+    .summary-banner {
+      background: linear-gradient(135deg, var(--gold-pale), var(--warm));
+      border:1.5px solid var(--border); border-radius:16px;
+      padding:24px 28px; margin-bottom:28px;
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:18px;
+      box-shadow:var(--shadow-sm); animation:fadeUp 0.5s ease both;
+    }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+    .summary-item { display:flex; flex-direction:column; gap:3px; }
+    .summary-label { font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-soft); }
+    .summary-val { font-family:var(--font-display); font-size:1.25rem; font-weight:600; color:var(--ink); }
+    .summary-val small { font-family:var(--font-body); font-size:0.75rem; font-weight:400; color:var(--ink-soft); }
+
+    /* ── DAY SECTION ── */
+    .day-section {
+      margin-bottom:12px; border-radius:16px; overflow:hidden;
+      border:1.5px solid var(--border-light); box-shadow:var(--shadow-sm);
+      animation:fadeUp 0.5s ease both;
+    }
+    .day-header {
+      display:flex; align-items:center; gap:16px;
+      padding:18px 24px; cursor:pointer;
+      background:var(--warm); transition:background 0.2s;
+      user-select:none;
+    }
+    .day-header:hover { background:var(--parchment); }
+    .day-num {
+      width:42px; height:42px; border-radius:50%; flex-shrink:0;
+      background:var(--gold); color:#fff;
+      display:flex; align-items:center; justify-content:center;
+      font-family:var(--font-display); font-size:1.1rem; font-weight:600;
+    }
+    .day-title-block { flex:1; }
+    .day-date { font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-soft); }
+    .day-title { font-family:var(--font-display); font-size:1.2rem; font-weight:600; color:var(--ink); margin-top:2px; }
+    .day-chevron { color:var(--ink-muted); font-size:1.1rem; transition:transform 0.3s; }
+    .day-section.open .day-chevron { transform:rotate(180deg); }
+
+    .day-body {
+      display:none; padding:0 24px 20px; background:var(--warm);
+      border-top:1px solid var(--border-light);
+    }
+    .day-section.open .day-body { display:block; }
+
+    /* ── ACTIVITY TIMELINE ── */
+    .timeline { padding-top:20px; }
+    .tl-item {
+      display:grid; grid-template-columns:56px 1fr; gap:0;
+      position:relative; padding-bottom:20px;
+    }
+    .tl-item:last-child { padding-bottom:0; }
+    .tl-item:not(:last-child)::before {
+      content:''; position:absolute; left:27px; top:46px; bottom:0;
+      width:2px; background:var(--border); border-radius:2px;
+    }
+    .tl-left { display:flex; flex-direction:column; align-items:center; padding-top:4px; }
+    .tl-time { font-size:0.67rem; font-weight:600; color:var(--ink-soft); letter-spacing:0.04em; text-align:center; margin-bottom:6px; }
+    .tl-dot {
+      width:28px; height:28px; border-radius:50%; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-size:0.9rem; border:2px solid var(--border);
+      background:var(--warm); box-shadow:var(--shadow-sm);
+    }
+    .tl-right { padding-left:14px; }
+    .tl-card {
+      background:var(--cream); border:1.5px solid var(--border-light);
+      border-radius:12px; padding:14px 16px;
+      transition:box-shadow 0.2s, border-color 0.2s;
+    }
+    .tl-card:hover { box-shadow:var(--shadow-md); border-color:var(--border); }
+    .tl-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:4px; }
+    .tl-activity { font-weight:500; font-size:0.9rem; color:var(--ink); }
+    .tl-badge {
+      font-size:0.62rem; font-weight:700; letter-spacing:0.07em; text-transform:uppercase;
+      padding:2px 8px; border-radius:999px; white-space:nowrap; flex-shrink:0;
+    }
+    .badge-explore  { background:#e3f2fd; color:#0d47a1; }
+    .badge-food     { background:#fff3e0; color:#e65100; }
+    .badge-rest     { background:var(--green-pale); color:var(--green); }
+    .badge-travel   { background:var(--blush); color:#8a2020; }
+    .badge-culture  { background:#f3e5f5; color:#6a1b9a; }
+    .badge-nature   { background:#e8f5e0; color:#2e7d32; }
+    .badge-hotel    { background:var(--gold-light); color:#7a5010; }
+    .badge-adventure{ background:#fce4ec; color:#880e4f; }
+    .tl-desc { font-size:0.8rem; color:var(--ink-soft); line-height:1.5; }
+    .tl-tip {
+      margin-top:8px; padding:7px 10px;
+      background:var(--gold-pale); border-radius:7px;
+      font-size:0.75rem; color:#7a5010; display:flex; gap:6px; align-items:flex-start;
+    }
+
+    /* ── HOTEL HIGHLIGHT ── */
+    .hotel-card {
+      background: linear-gradient(135deg, var(--green-pale), var(--warm));
+      border:1.5px solid rgba(82,183,136,0.3); border-radius:14px;
+      padding:16px 20px; margin:18px 0 6px;
+      display:flex; align-items:center; gap:14px;
+    }
+    .hotel-icon { font-size:2rem; flex-shrink:0; }
+    .hotel-info h4 { font-family:var(--font-display); font-size:1.1rem; font-weight:600; color:var(--ink); margin-bottom:3px; }
+    .hotel-meta { font-size:0.78rem; color:var(--ink-soft); }
+    .hotel-meta span { margin-right:12px; }
+
+    /* ── SIDEBAR ── */
+    .side-panel { display:flex; flex-direction:column; gap:16px; position:sticky; top:20px; }
+    .side-card {
+      background:var(--warm); border-radius:16px;
+      border:1.5px solid var(--border-light); padding:20px;
+      box-shadow:var(--shadow-sm);
+    }
+    .side-title {
+      font-family:var(--font-display); font-size:1.05rem; font-weight:600;
+      color:var(--ink); margin-bottom:14px;
+    }
+    .side-row {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:7px 0; border-bottom:1px solid var(--border-light);
+      font-size:0.82rem;
+    }
+    .side-row:last-of-type { border-bottom:none; }
+    .side-label { color:var(--ink-soft); }
+    .side-val { font-weight:600; color:var(--ink-mid); text-align:right; }
+    .cost-total {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:12px 0 0; margin-top:8px; border-top:2px solid var(--border);
+      font-weight:700; font-size:1rem; color:var(--ink);
+    }
+    .cost-total span:last-child { color:var(--green); }
+
+    /* checklist */
+    .checklist-item {
+      display:flex; align-items:flex-start; gap:10px;
+      padding:8px 0; border-bottom:1px solid var(--border-light);
+      font-size:0.8rem; color:var(--ink-soft); line-height:1.4;
+    }
+    .checklist-item:last-child { border-bottom:none; }
+    .check-box {
+      width:18px; height:18px; border-radius:4px; border:2px solid var(--border);
+      flex-shrink:0; margin-top:1px; cursor:pointer; transition:all 0.15s;
+      display:flex; align-items:center; justify-content:center; font-size:0.65rem;
+    }
+    .check-box.checked { background:var(--green); border-color:var(--green); color:#fff; }
+
+    /* weather strip */
+    .weather-row {
+      display:flex; align-items:center; gap:8px; padding:8px 0;
+      border-bottom:1px solid var(--border-light); font-size:0.8rem;
+    }
+    .weather-row:last-child { border-bottom:none; }
+    .weather-icon { font-size:1.2rem; flex-shrink:0; }
+    .weather-info { flex:1; }
+    .weather-day { font-weight:600; color:var(--ink-mid); font-size:0.78rem; }
+    .weather-desc { color:var(--ink-soft); font-size:0.74rem; }
+    .weather-temp { font-weight:600; color:var(--ink-mid); font-size:0.82rem; }
+
+    /* print/export */
+    .action-bar {
+      display:flex; gap:10px; padding:20px 40px;
+      max-width:1100px; margin:0 auto;
+    }
+    .action-btn {
+      display:inline-flex; align-items:center; gap:7px;
+      padding:10px 20px; border-radius:999px; border:1.5px solid var(--border);
+      background:var(--warm); color:var(--ink-mid); font-family:var(--font-body);
+      font-size:0.82rem; font-weight:500; cursor:pointer; transition:all 0.15s;
+      text-decoration:none;
+    }
+    .action-btn:hover { border-color:var(--gold); color:var(--gold); }
+    .action-btn.primary {
+      background:linear-gradient(135deg,var(--green),var(--green-light));
+      border-color:transparent; color:#fff;
+      box-shadow:0 4px 14px rgba(45,106,74,0.3);
+    }
+    .action-btn.primary:hover { opacity:0.9; color:#fff; }
+
+    @media(max-width:768px){
+      .itin-layout{grid-template-columns:1fr;padding:20px 16px 50px;}
+      .itin-header,.step-bar,.action-bar{padding-left:20px;padding-right:20px;}
+      .summary-banner{grid-template-columns:1fr 1fr;}
+    }
+    @media print {
+      .step-bar,.action-bar,.side-panel{display:none;}
+      .itin-layout{grid-template-columns:1fr;}
+      .day-body{display:block!important;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="itin-header">
+  <div class="header-inner">
+    <a href="#" class="back-link" id="backToStay">← Back to Stay</a>
+    <div class="header-eyebrow">✦ Step 3 of 3 — Your Itinerary</div>
+    <h1>Your <em>Journey</em> Awaits</h1>
+    <div class="header-meta" id="headerMeta">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- STEP BAR -->
+<div class="step-bar">
+  <div class="step-bar-inner">
+    <div class="step done"><div class="step-dot">✓</div> Destination</div>
+    <div class="step-line"></div>
+    <div class="step done"><div class="step-dot">✓</div> Stay Booked</div>
+    <div class="step-line"></div>
+    <div class="step active"><div class="step-dot">3</div> Itinerary</div>
+  </div>
+</div>
+
+<!-- ACTION BAR -->
+<div class="action-bar">
+  <button class="action-btn" onclick="window.print()">🖨 Print Itinerary</button>
+  <button class="action-btn" onclick="copyItinerary()">📋 Copy Summary</button>
+  <button class="action-btn primary" onclick="alert('Share link feature coming soon! 🔗')">🔗 Share Trip</button>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="itin-layout">
+  <div class="main-col">
+
+    <!-- TRIP SUMMARY BANNER -->
+    <div class="summary-banner" id="summaryBanner">
+      <!-- filled by JS -->
+    </div>
+
+    <!-- DAY CARDS -->
+    <div id="dayCards">
+      <!-- filled by JS -->
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="side-panel">
+
+    <!-- Cost Summary -->
+    <div class="side-card">
+      <div class="side-title">💰 Cost Summary</div>
+      <div class="side-row"><span class="side-label">Hotel (total)</span><span class="side-val" id="costHotel">—</span></div>
+      <div class="side-row"><span class="side-label">Taxes (12%)</span><span class="side-val" id="costTax">—</span></div>
+      <div class="side-row"><span class="side-label">Est. Food</span><span class="side-val" id="costFood">—</span></div>
+      <div class="side-row"><span class="side-label">Est. Activities</span><span class="side-val" id="costActivities">—</span></div>
+      <div class="side-row"><span class="side-label">Est. Transport</span><span class="side-val" id="costTransport">—</span></div>
+      <div class="cost-total"><span>Est. Total</span><span id="costTotal">—</span></div>
+    </div>
+
+    <!-- Packing Checklist -->
+    <div class="side-card">
+      <div class="side-title">🎒 Packing Checklist</div>
+      <div id="packingList"><!-- filled by JS --></div>
+    </div>
+
+    <!-- Weather Outlook -->
+    <div class="side-card">
+      <div class="side-title">🌤 Weather Outlook</div>
+      <div id="weatherList"><!-- filled by JS --></div>
+    </div>
+
+    <!-- Quick Tips -->
+    <div class="side-card">
+      <div class="side-title">💡 Local Tips</div>
+      <div id="localTips"><!-- filled by JS --></div>
+    </div>
+
+    <div class="side-card">
+      <div class="side-title">SOS Help</div>
+      <div style="font-size:0.8rem;color:var(--ink-soft);line-height:1.5;margin-bottom:12px;">
+        Open the SOS page to share your live location with the tourism team and your registered guardian.
+      </div>
+      <a href="/sos" class="action-btn" style="justify-content:center;width:100%;background:linear-gradient(135deg,#c44536,#8e1b1b);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(196,69,54,0.28);">Open SOS ?</a>
+    </div>
+
+  </aside>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// READ URL PARAMS (passed from stay.html)
+// ═══════════════════════════════════════════
+const p         = new URLSearchParams(window.location.search);
+const dest      = (p.get("dest")     || "kashmir").toLowerCase();
+const hotel     = p.get("hotel")     || "Your Selected Hotel";
+const hotelType = p.get("type")      || "Hotel";
+const area      = p.get("area")      || "";
+const checkin   = p.get("checkin")   || "";
+const checkout  = p.get("checkout")  || "";
+const nights    = parseInt(p.get("nights") || "3");
+const guests    = parseInt(p.get("guests") || "2");
+const price     = parseInt(p.get("price")  || "3000");
+const rating    = p.get("rating")    || "4.5";
+
+const displayNames = {
+  punjab:"Punjab", kashmir:"Kashmir", uttarakhand:"Uttarakhand",
+  rajasthan:"Rajasthan", kerala:"Kerala", himachal:"Himachal Pradesh",
+  goa:"Goa", sikkim:"Sikkim", meghalaya:"Meghalaya", ladakh:"Ladakh"
+};
+const destLabel = displayNames[dest] || dest.charAt(0).toUpperCase() + dest.slice(1);
+
+// back link
+document.getElementById("backToStay").href = `/stay?destination=${dest}`;
+
+// cost math
+const hotelBase = price * nights;
+const tax       = Math.round(hotelBase * 0.12);
+const food      = Math.round(guests * nights * 600);
+const activities= Math.round(nights * 800);
+const transport = Math.round(nights * 400);
+const grandTotal= hotelBase + tax + food + activities + transport;
+
+function fmt(n) { return "₹" + n.toLocaleString("en-IN"); }
+function fmtDate(d) {
+  if (!d) return "—";
+  return new Date(d).toLocaleDateString("en-IN", { weekday:"short", day:"numeric", month:"short", year:"numeric" });
+}
+function fmtShort(d) {
+  if (!d) return "—";
+  return new Date(d).toLocaleDateString("en-IN", { day:"numeric", month:"short" });
+}
+
+// ═══════════════════════════════════════════
+// HEADER META PILLS
+// ═══════════════════════════════════════════
+document.getElementById("headerMeta").innerHTML = `
+  <div class="meta-pill">📍 <strong>${destLabel}</strong>${area ? " · " + area : ""}</div>
+  <div class="meta-pill">🏨 <strong>${hotel}</strong></div>
+  <div class="meta-pill">📅 ${fmtShort(checkin)} → ${fmtShort(checkout)}</div>
+  <div class="meta-pill">🌙 <strong>${nights}</strong> night${nights>1?"s":""} · <strong>${guests}</strong> guest${guests>1?"s":""}</div>
+`;
+
+// ═══════════════════════════════════════════
+// SUMMARY BANNER
+// ═══════════════════════════════════════════
+document.getElementById("summaryBanner").innerHTML = `
+  <div class="summary-item">
+    <span class="summary-label">Destination</span>
+    <span class="summary-val">${destLabel}</span>
+  </div>
+  <div class="summary-item">
+    <span class="summary-label">Hotel</span>
+    <span class="summary-val" style="font-size:1rem">${hotel} <small>(${hotelType})</small></span>
+  </div>
+  <div class="summary-item">
+    <span class="summary-label">Check-in</span>
+    <span class="summary-val" style="font-size:1rem">${fmtDate(checkin)}</span>
+  </div>
+  <div class="summary-item">
+    <span class="summary-label">Check-out</span>
+    <span class="summary-val" style="font-size:1rem">${fmtDate(checkout)}</span>
+  </div>
+  <div class="summary-item">
+    <span class="summary-label">Duration</span>
+    <span class="summary-val">${nights} nights</span>
+  </div>
+  <div class="summary-item">
+    <span class="summary-label">Guests</span>
+    <span class="summary-val">${guests}</span>
+  </div>
+`;
+
+// ═══════════════════════════════════════════
+// ITINERARY DATABASE
+// ═══════════════════════════════════════════
+const itinDB = {
+  kashmir: {
+    theme:"Snow-Capped Serenity",
+    weather:[
+      {icon:"❄",day:"Morning",desc:"Cold & misty",temp:"4–10°C"},
+      {icon:"☀",day:"Afternoon",desc:"Clear skies",temp:"12–18°C"},
+      {icon:"🌙",day:"Evening",desc:"Cold nights",temp:"2–6°C"},
+    ],
+    packing:["Warm jacket & thermals","Waterproof shoes","Sunscreen (high altitude)","Shawl/pashmina","Power bank","Aadhaar card (required)","Cash (ATMs limited in Gulmarg)","Camera"],
+    tips:["Shikara rides on Dal Lake are best at sunrise","Bargain politely at local markets","Try Wazwan cuisine — the Kashmiri feast","Book Gondola tickets for Gulmarg in advance","Keep warm layers even in summer"],
+    days:[
+      { theme:"Arrival & Dal Lake", activities:[
+        {time:"10:00",icon:"✈",label:"Arrival & Check-in",badge:"travel",desc:"Arrive in Srinagar and check into your houseboat or hotel. Freshen up and settle in.",tip:"Ask your hotel for a Shikara ride booking right away — they fill fast."},
+        {time:"13:00",icon:"🍛",label:"Wazwan Lunch",badge:"food",desc:"Head to Ahdoos Restaurant or Mughal Darbar for authentic Kashmiri Wazwan — Rogan Josh, Yakhni, and Sheermal."},
+        {time:"15:30",icon:"🛶",label:"Shikara Ride on Dal Lake",badge:"nature",desc:"Glide through the famous Dal Lake on a Shikara. Visit the floating vegetable market and lotus gardens."},
+        {time:"18:00",icon:"🕌",label:"Hazratbal Shrine",badge:"culture",desc:"Visit this revered shrine on the banks of Dal Lake as the evening call to prayer echoes across the water."},
+        {time:"20:00",icon:"🌙",label:"Dinner & Rest",badge:"rest",desc:"Enjoy dinner at your hotel or a local eatery. Rest up for early morning plans."},
+      ]},
+      { theme:"Gulmarg Snow Adventure", activities:[
+        {time:"07:30",icon:"🌅",label:"Sunrise on Dal Lake",badge:"nature",desc:"Wake up early and watch the sunrise from your houseboat. The light on the Himalayas is magical."},
+        {time:"09:00",icon:"🚗",label:"Drive to Gulmarg",badge:"travel",desc:"~1.5 hour drive through apple orchards and pine forests to Gulmarg (2,650m altitude)."},
+        {time:"11:00",icon:"🚠",label:"Gondola Cable Car",badge:"adventure",desc:"Take Asia's highest Gondola — Phase 1 to Kongdoori, Phase 2 to Apharwat Peak (4,200m). Stunning snow views.",tip:"Book tickets online at jammuandkashmir.gov.in to skip queues."},
+        {time:"14:00",icon:"🍜",label:"Lunch in Gulmarg",badge:"food",desc:"Try the ski resort cafeteria or Hotel Highland Park for hot kahwa and local snacks."},
+        {time:"16:00",icon:"⛷",label:"Snow Activities",badge:"adventure",desc:"Depending on season — skiing, snowboarding, or meadow walks through the golf course area."},
+        {time:"19:00",icon:"🏠",label:"Return to Hotel",badge:"travel",desc:"Drive back to Srinagar. Relax and freshen up at your hotel."},
+      ]},
+      { theme:"Pahalgam Valley Day", activities:[
+        {time:"08:00",icon:"🌄",label:"Drive to Pahalgam",badge:"travel",desc:"2.5 hour scenic drive along the Lidder River through saffron fields and pine forests."},
+        {time:"11:00",icon:"🌿",label:"Betaab Valley & Aru Valley",badge:"nature",desc:"Named after the Bollywood film, Betaab Valley is a stunning meadow. Aru Valley offers serene walks by the river.",tip:"Hire a local pony for ₹300–500 to reach further viewpoints."},
+        {time:"14:00",icon:"🍱",label:"Riverside Lunch",badge:"food",desc:"Many dhabas line the Lidder River. Try the trout fish and Kashmiri saag."},
+        {time:"16:00",icon:"🏔",label:"Chandanwari",badge:"adventure",desc:"The base camp for the Amarnath Yatra pilgrimage. Beautiful snow bridge in spring/summer."},
+        {time:"19:30",icon:"🏨",label:"Return & Hotel Dinner",badge:"hotel",desc:"Head back to your hotel. Tonight's dinner — try room service or hotel restaurant for a relaxed evening."},
+      ]},
+      { theme:"Sonamarg & Local Markets", activities:[
+        {time:"07:00",icon:"🌄",label:"Drive to Sonamarg",badge:"travel",desc:"85km from Srinagar, Sonamarg means 'Meadow of Gold'. The drive itself along the Sind River is breathtaking."},
+        {time:"10:00",icon:"🏔",label:"Thajiwas Glacier",badge:"nature",desc:"Take a short pony ride to the Thajiwas Glacier. Walk on actual glacial ice — an unforgettable experience."},
+        {time:"13:30",icon:"🍵",label:"Kahwa Break",badge:"food",desc:"Warm up with traditional Kashmiri Kahwa (saffron, cardamom, almond tea) at a local stall."},
+        {time:"16:00",icon:"🛍",label:"Lal Chowk Market",badge:"culture",desc:"Back in Srinagar — explore the bustling market. Buy Pashmina shawls, Kashmiri carpets, saffron and dry fruits.",tip:"Bargain! Starting price is usually 2x the fair price for tourists."},
+        {time:"19:00",icon:"🎭",label:"Cultural Evening",badge:"culture",desc:"Attend a Sufi music or folk dance performance if available at your hotel or local cultural centre."},
+      ]},
+    ]
+  },
+
+  punjab: {
+    theme:"Golden Heritage & Sikh Splendour",
+    weather:[
+      {icon:"☀",day:"Morning",desc:"Pleasant & bright",temp:"15–22°C"},
+      {icon:"🌤",day:"Afternoon",desc:"Warm & sunny",temp:"25–32°C"},
+      {icon:"🌙",day:"Evening",desc:"Cool breeze",temp:"14–18°C"},
+    ],
+    packing:["Comfortable walking shoes","Light cotton clothes","Dupatta/stole (for Gurdwaras)","Sunscreen & hat","Camera","Cash (most local shops)","Reusable water bottle","Earplugs (Amritsar can be noisy)"],
+    tips:["Cover your head before entering Golden Temple — free scarves at entry","The langar (free community meal) at Golden Temple serves thousands daily","Wagah Border ceremony starts 45 mins before sunset — arrive early","Try Amritsari kulcha — the original one near Golden Temple is unmatched","Lassi at Brothers Dhaba is legendary"],
+    days:[
+      { theme:"Arrival & Golden Temple", activities:[
+        {time:"10:00",icon:"✈",label:"Arrive in Amritsar",badge:"travel",desc:"Check into your hotel. Freshen up and have a light breakfast."},
+        {time:"12:00",icon:"🪙",label:"Golden Temple Visit",badge:"culture",desc:"Visit the magnificent Harmandir Sahib (Golden Temple). Circumbulate the Parikrama, sit by the Amrit Sarovar, and feel the spiritual energy.",tip:"Come back at night too — it looks even more stunning lit up."},
+        {time:"14:00",icon:"🍽",label:"Langar at Golden Temple",badge:"food",desc:"Eat at the world's largest free community kitchen. Simple dal, roti, sabzi — profound experience."},
+        {time:"16:00",icon:"🕊",label:"Jallianwala Bagh",badge:"culture",desc:"Visit this historic garden where the 1919 massacre took place. The bullet marks on the walls still remain."},
+        {time:"19:00",icon:"🌆",label:"Amritsar Night Market",badge:"explore",desc:"Explore Hall Bazaar and Katra Jaimal Singh market. Phulkari dupattas, Punjabi juttis and more."},
+      ]},
+      { theme:"Wagah Border & Heritage", activities:[
+        {time:"09:00",icon:"🏰",label:"Gobindgarh Fort",badge:"culture",desc:"Historic fort in the heart of Amritsar with a museum, laser show timings, and Punjabi folk performances."},
+        {time:"12:30",icon:"🥘",label:"Kulcha Lunch",badge:"food",desc:"Kanha Sweets near Golden Temple or Brothers Dhaba for the legendary Amritsari kulcha with chole."},
+        {time:"14:30",icon:"🚗",label:"Drive to Wagah Border",badge:"travel",desc:"~30km from Amritsar. Book a rickshaw or taxi from your hotel."},
+        {time:"17:00",icon:"🚩",label:"Beating Retreat Ceremony",badge:"culture",desc:"The electrifying flag-lowering ceremony at the India-Pakistan border. Crowds, patriotism, and a once-in-a-lifetime atmosphere.",tip:"Sit on the right side for better view of the Indian soldiers."},
+        {time:"20:00",icon:"🍻",label:"Dinner at Makhan Fish Corner",badge:"food",desc:"Amritsari fish fry and tandoori chicken at this iconic restaurant near the Golden Temple."},
+      ]},
+      { theme:"Patiala Heritage Day", activities:[
+        {time:"08:30",icon:"🚗",label:"Drive to Patiala",badge:"travel",desc:"~70km from Amritsar via expressway. Patiala is famous for its royal heritage, Patiala peg, and parandas."},
+        {time:"11:00",icon:"🏯",label:"Qila Mubarak",badge:"culture",desc:"The magnificent palace complex of the Patiala royal family with Darbar Hall and museum."},
+        {time:"13:30",icon:"🍛",label:"Lunch at Bhupindra Dhaba",badge:"food",desc:"Famous for sarson da saag and makki di roti — the quintessential Punjabi winter meal."},
+        {time:"15:30",icon:"🌸",label:"Bahadurgarhi Fort & Sheesh Mahal",badge:"culture",desc:"Beautiful Mughal-style palaces with mirror work interiors. Don't miss the rose garden nearby."},
+        {time:"18:00",icon:"🛒",label:"Patiala Bazaar",badge:"explore",desc:"Shop for the famous Patiala salwars, parandas and Punjabi shoes before heading back."},
+      ]},
+    ]
+  },
+
+  uttarakhand: {
+    theme:"Spiritual Mountains & Sacred Rivers",
+    weather:[
+      {icon:"🌤",day:"Morning",desc:"Crisp & fresh",temp:"10–18°C"},
+      {icon:"☀",day:"Afternoon",desc:"Warm & pleasant",temp:"22–28°C"},
+      {icon:"🌙",day:"Evening",desc:"Cool & starry",temp:"10–15°C"},
+    ],
+    packing:["Trekking shoes","Warm layers for evenings","Rain poncho","Sunscreen","First-aid kit","Yoga mat (for Rishikesh)","Mosquito repellent","Reusable water bottle"],
+    tips:["Book white-water rafting in advance in Rishikesh — very popular","Evening Ganga Aarti at Triveni Ghat is unmissable","Don't swim in Ganga near rapids — currents are strong","Yoga and meditation ashrams require prior registration","Wear modest clothes near temples and ashrams"],
+    days:[
+      { theme:"Arrival & Haridwar Aarti", activities:[
+        {time:"10:00",icon:"🚗",label:"Arrive & Check-in",badge:"travel",desc:"Check into your hotel in Rishikesh or Haridwar. Drop your bags and rest briefly."},
+        {time:"13:00",icon:"🍱",label:"Lunch at Local Dhaba",badge:"food",desc:"Try aloo puri, kachori and lassi at any of the many vegetarian dhabas near the ghats. Everything is vegetarian here!"},
+        {time:"15:00",icon:"🛕",label:"Haridwar Temple Trail",badge:"culture",desc:"Visit Mansa Devi (rope-way available), Chandi Devi, and Daksha Mahadev. Collect blessings for the journey."},
+        {time:"18:00",icon:"🪔",label:"Ganga Aarti at Har Ki Pauri",badge:"culture",desc:"The most famous Ganga Aarti in India. Thousands gather as priests perform this mesmerizing fire ceremony at dusk.",tip:"Arrive 30 mins early to get a good spot near the water."},
+        {time:"20:00",icon:"🌙",label:"Dinner & Rest",badge:"rest",desc:"Vegetarian dinner near the ghats. Early rest for a sunrise yoga session tomorrow."},
+      ]},
+      { theme:"Rishikesh Yoga & Rafting", activities:[
+        {time:"06:00",icon:"🧘",label:"Sunrise Yoga",badge:"nature",desc:"Attend an early morning yoga class at Parmarth Niketan Ashram or The Yoga Niketan — both welcome visitors."},
+        {time:"09:00",icon:"🍵",label:"Ashram Breakfast",badge:"food",desc:"Simple, sattvic breakfast at the ashram — usually poha, upma, chai. Nourishing and delicious."},
+        {time:"10:30",icon:"🤿",label:"White Water Rafting",badge:"adventure",desc:"Raft from Shivpuri to Rishikesh (16km) or Marine Drive (26km) — Grade III–IV rapids through the Himalayas.",tip:"Wear the life jacket properly and listen to your guide!"},
+        {time:"14:00",icon:"🍛",label:"Café 60 or Little Buddha Café",badge:"food",desc:"Rishikesh's cafes serve amazing food — Israeli, Lebanese, Indian. Sit on a riverside terrace."},
+        {time:"16:00",icon:"🌉",label:"Laxman Jhula & Ram Jhula",badge:"explore",desc:"Walk across these historic suspension bridges over the Ganga. Browse the bazaar for rudraksha beads and spiritual souvenirs."},
+        {time:"19:30",icon:"🕯",label:"Evening Meditation",badge:"rest",desc:"Many ashrams offer free evening meditation sessions open to all."},
+      ]},
+      { theme:"Kedarnath or Nainital Day", activities:[
+        {time:"05:00",icon:"🚌",label:"Early Start to Kedarnath / Nainital",badge:"travel",desc:"For Kedarnath: take a bus/cab to Gaurikund then trek 16km (6–8 hrs). For Nainital: 3-hour drive through scenic hills."},
+        {time:"12:00",icon:"⛰",label:"Temple Visit / Lake Boating",badge:"culture",desc:"Kedarnath shrine at 3,583m — one of the Char Dham. Or if Nainital, enjoy a rowboat on the emerald Naini Lake."},
+        {time:"14:00",icon:"🍜",label:"Mountain Lunch",badge:"food",desc:"Simple but wholesome mountain dal-rice or pahadi cuisine at a local eatery near the destination."},
+        {time:"17:00",icon:"🌄",label:"Sunset Viewpoint",badge:"nature",desc:"Kedarnath: views from the top are otherworldly. Nainital: Snow View Point via cable car at golden hour."},
+        {time:"20:00",icon:"🏨",label:"Return & Dinner",badge:"rest",desc:"Return to your hotel. Pahadi cuisine for dinner — mandua roti, bhang chutney, and gahat dal."},
+      ]},
+    ]
+  },
+
+  rajasthan: {
+    theme:"Royal Palaces & Desert Mystique",
+    weather:[
+      {icon:"☀",day:"Morning",desc:"Warm & golden",temp:"20–28°C"},
+      {icon:"🌵",day:"Afternoon",desc:"Hot & dry",temp:"30–40°C"},
+      {icon:"🌙",day:"Evening",desc:"Cool desert breeze",temp:"18–24°C"},
+    ],
+    packing:["Light cotton clothes (long-sleeved for sun)","Comfortable walking sandals","Sunscreen SPF 50+","Dupatta/stole (temples)","Cash (local markets)","Lip balm (dry air)","Reusable water bottle","Camera with extra battery"],
+    tips:["Visit forts and palaces in early morning to beat the heat","Negotiate prices at markets — it's expected and fun","Camel ride at Jaisalmer Sam Sand Dunes at sunset is magical","Pre-book palace dinners — very popular","Drink lots of water and stay in the shade between 12–4pm"],
+    days:[
+      { theme:"Arrival & Jaipur Pink City", activities:[
+        {time:"10:00",icon:"✈",label:"Arrive in Jaipur",badge:"travel",desc:"Check into your hotel. Freshen up and have breakfast. Many hotels offer camel milk chai!"},
+        {time:"12:00",icon:"🏯",label:"Amber Fort",badge:"culture",desc:"Take an elephant ride up to the magnificent Amber Fort, or opt for a jeep. Explore the Sheesh Mahal (Hall of Mirrors) and city views.",tip:"Avoid midday in summer — go early morning or late afternoon."},
+        {time:"14:30",icon:"🍛",label:"Rajasthani Thali",badge:"food",desc:"At Laxmi Mishthan Bhandar or Suvarna Mahal for an authentic Rajasthani thali — dal baati churma, gatte ki sabzi, ker sangri."},
+        {time:"16:30",icon:"🏰",label:"City Palace & Hawa Mahal",badge:"culture",desc:"Walk through the royal City Palace museum, then photograph the iconic Hawa Mahal (Palace of Winds) glowing in evening light."},
+        {time:"19:30",icon:"🌆",label:"Johari Bazaar Evening",badge:"explore",desc:"Browse Jaipur's famous jewellery market. Blue pottery, gemstones, and Rajasthani textiles everywhere."},
+      ]},
+      { theme:"Jodhpur Blue City", activities:[
+        {time:"07:30",icon:"🚗",label:"Drive to Jodhpur",badge:"travel",desc:"~6 hours from Jaipur by road — or catch a morning train. Jodhpur, the 'Blue City', awaits."},
+        {time:"13:30",icon:"🏰",label:"Mehrangarh Fort",badge:"culture",desc:"One of India's largest forts, perched 400ft above the city. The museum inside is exceptional. Views of the blue houses below are iconic.",tip:"Audio guide is excellent and free with ticket."},
+        {time:"16:00",icon:"🌊",label:"Wandering the Blue City",badge:"explore",desc:"Get lost in the narrow lanes of the old city — all painted in shades of indigo blue. Every corner is a photo."},
+        {time:"19:00",icon:"🍖",label:"Dinner at Shri Mishrilal Hotel",badge:"food",desc:"Try Jodhpuri mirchi vada, pyaaz kachori, and the legendary makhania lassi here — Jodhpur's most famous snack spot."},
+      ]},
+      { theme:"Udaipur Lakes & Palaces", activities:[
+        {time:"08:00",icon:"🚗",label:"Drive to Udaipur",badge:"travel",desc:"~3 hours from Jodhpur. Udaipur — the 'City of Lakes' — is arguably Rajasthan's most romantic city."},
+        {time:"11:30",icon:"🌊",label:"Lake Pichola Boat Ride",badge:"nature",desc:"Take a boat ride on Lake Pichola to see the Jag Mandir and the famous Taj Lake Palace floating in the middle of the lake."},
+        {time:"13:30",icon:"🍽",label:"Rooftop Lunch",badge:"food",desc:"Terraces of Udaipur's restaurants overlook the lake. Try Ambrai Restaurant or Tribute Restaurant for views while dining."},
+        {time:"15:30",icon:"🏛",label:"City Palace Complex",badge:"culture",desc:"Explore the largest royal complex in Rajasthan. The Crystal Gallery and Mor Chowk (Peacock Courtyard) are standouts."},
+        {time:"19:00",icon:"🎭",label:"Rajasthani Folk Show",badge:"culture",desc:"Watch a Dharohar folk dance show at Bagore ki Haveli — puppetry, Kalbelia, and fire dance on the lake terrace."},
+      ]},
+      { theme:"Jaisalmer Desert Experience", activities:[
+        {time:"15:00",icon:"🐪",label:"Arrive in Jaisalmer",badge:"travel",desc:"The Golden City rises from the desert like a mirage. Check into a heritage hotel inside or near the fort."},
+        {time:"16:30",icon:"🏯",label:"Jaisalmer Fort",badge:"culture",desc:"One of the world's few living forts — people actually live inside. Explore the Jain temples and merchant havelis."},
+        {time:"18:30",icon:"🌅",label:"Sam Sand Dunes Sunset",badge:"nature",desc:"45-minute drive to the Sam Sand Dunes. Camel ride to the top and watch the sun melt into the golden desert.",tip:"Book a overnight desert camp for the full experience — campfire, folk music, stargazing."},
+        {time:"21:00",icon:"🔥",label:"Desert Campfire Dinner",badge:"food",desc:"Dal baati churma under a million stars with folk musicians playing Rajasthani tunes. Unforgettable."},
+      ]},
+    ]
+  },
+
+  kerala: {
+    theme:"Backwaters, Spices & Coastal Bliss",
+    weather:[
+      {icon:"🌤",day:"Morning",desc:"Warm & humid",temp:"24–28°C"},
+      {icon:"🌧",day:"Afternoon",desc:"Possible showers",temp:"28–33°C"},
+      {icon:"🌙",day:"Evening",desc:"Pleasant breeze",temp:"22–26°C"},
+    ],
+    packing:["Light cotton clothes","Rain poncho/umbrella","Mosquito repellent","Comfortable sandals","Sunscreen","Reusable water bottle","Modest clothing (temples)","Swimwear for beach/pool"],
+    tips:["Book houseboats early — they sell out fast in peak season","Kerala cuisine is largely coconut-based — a delight","Kathakali performances require advance booking","Elephant processions at temples are awe-inspiring","Try Ayurvedic massage — it's world-class here"],
+    days:[
+      { theme:"Arrival & Kochi Heritage", activities:[
+        {time:"10:00",icon:"✈",label:"Arrive in Kochi",badge:"travel",desc:"Check in to your hotel in Fort Kochi. This charming colonial district has cobblestone streets and Portuguese-era buildings."},
+        {time:"13:00",icon:"🐟",label:"Seafood Lunch",badge:"food",desc:"Buy fresh fish at the Chinese Fishing Nets, hand it to a nearby restaurant to cook — a unique Kochi experience!"},
+        {time:"15:00",icon:"⛪",label:"Fort Kochi Heritage Walk",badge:"culture",desc:"Visit St. Francis Church (Vasco da Gama was buried here), the Dutch Palace, and Jewish Synagogue in Mattancherry."},
+        {time:"18:30",icon:"💃",label:"Kathakali Performance",badge:"culture",desc:"Watch a Kathakali show at Kerala Kathakali Centre — arrive 45 mins early to see the elaborate makeup being applied.",tip:"The storytelling through eye movements alone is extraordinary."},
+        {time:"20:30",icon:"🍛",label:"Kerala Sadhya Dinner",badge:"food",desc:"Traditional Kerala feast on a banana leaf — sambar, rasam, avial, thoran, payasam, and more."},
+      ]},
+      { theme:"Alleppey Houseboat Day", activities:[
+        {time:"09:00",icon:"🚗",label:"Drive to Alleppey",badge:"travel",desc:"~1.5 hours from Kochi. Alleppey (Alappuzha) is the Venice of the East."},
+        {time:"11:00",icon:"🚢",label:"Board Your Houseboat",badge:"hotel",desc:"Check onto your houseboat (kettuvallam) for a 22-hour backwater cruise. Sit on the deck as you glide past villages, paddy fields and coconut groves.",tip:"Go for an AC bedroom with attached bathroom — worth the price."},
+        {time:"13:00",icon:"🦞",label:"Houseboat Lunch",badge:"food",desc:"Fresh Kerala fish curry, karimeen (pearl spot fish), prawn roast, and rice made onboard by your cook."},
+        {time:"16:00",icon:"🌿",label:"Village Walk",badge:"nature",desc:"The houseboat moors briefly at a village. Walk through coir-making units and meet local fishermen."},
+        {time:"19:30",icon:"🌅",label:"Sunset on the Backwaters",badge:"nature",desc:"Watch the sun set over the vast Vembanad Lake from your houseboat deck. Pure magic."},
+        {time:"21:00",icon:"🌙",label:"Night on the Backwaters",badge:"rest",desc:"Sleep to the sounds of water and crickets. Breakfast served fresh on deck in the morning."},
+      ]},
+      { theme:"Munnar Tea Hills", activities:[
+        {time:"08:00",icon:"🚗",label:"Drive to Munnar",badge:"travel",desc:"~4 hours from Alleppey through winding Ghats roads. The drive up into the hills is spectacular."},
+        {time:"12:00",icon:"🍵",label:"Tea Plantation Tour",badge:"nature",desc:"Visit Kolukkumalai or Tata Tea Museum. Walk through the emerald tea gardens and learn the plucking process.",tip:"Buy fresh tea directly from the factory shop — best quality."},
+        {time:"14:00",icon:"🍛",label:"Lunch at Rapsy Restaurant",badge:"food",desc:"Try Kerala parotta with beef curry (or paneer for vegetarians) at this local favourite."},
+        {time:"16:00",icon:"🌺",label:"Eravikulam National Park",badge:"nature",desc:"Home of the rare Nilgiri Tahr (mountain goat). The Neelakurinji flowers bloom here every 12 years!"},
+        {time:"18:30",icon:"🌄",label:"Top Station Sunset",badge:"nature",desc:"Highest point in Munnar with cloud-level views over the Tamil Nadu border. Stunning at golden hour."},
+      ]},
+    ]
+  },
+
+  himachal: {
+    theme:"Alpine Valleys & Mountain Monasteries",
+    weather:[
+      {icon:"❄",day:"Morning",desc:"Cold & clear",temp:"5–12°C"},
+      {icon:"☀",day:"Afternoon",desc:"Sunny & bright",temp:"15–22°C"},
+      {icon:"🌙",day:"Evening",desc:"Cold nights",temp:"2–8°C"},
+    ],
+    packing:["Heavy winter jacket","Thermal innerwear","Waterproof trekking boots","Sunscreen (high UV)","Sunglasses","Power bank","Altitude sickness pills","Warm gloves & hat"],
+    tips:["Acclimatize for a day in Manali before trekking higher","Rohtang Pass requires a permit — book online in advance","Kasol is a backpacker haven but carry cash","Spiti Valley needs an Inner Line Permit for foreigners","Local food at tiny dhabas in Old Manali is better than most restaurants"],
+    days:[
+      { theme:"Arrival & Manali Town", activities:[
+        {time:"10:00",icon:"✈",label:"Arrive in Manali",badge:"travel",desc:"Check into your hotel in Old Manali or Mall Road. Acclimatize — don't rush on day 1 at altitude."},
+        {time:"13:00",icon:"🍜",label:"Old Manali Café Lunch",badge:"food",desc:"Old Manali is packed with laid-back cafes — try Drifters Inn, Lazy Dog, or Johnson's Café for pizza, pasta and local thukpa."},
+        {time:"15:00",icon:"🛕",label:"Hadimba Devi Temple",badge:"culture",desc:"Ancient wooden temple dedicated to Goddess Hadimba, set in a cedar forest. Serene and beautiful.",tip:"Remove shoes and behave respectfully — it's an active worship site."},
+        {time:"17:00",icon:"🌉",label:"Old Manali Village Walk",badge:"explore",desc:"Explore the narrow lanes of Old Manali village. Tibetan shops, apple orchards and mountain views around every corner."},
+        {time:"19:30",icon:"🍲",label:"Tibetan Dinner",badge:"food",desc:"Try Momos, Thukpa, and Tibetan butter tea at one of the many Tibetan joints in Old Manali."},
+      ]},
+      { theme:"Solang Valley & Snow", activities:[
+        {time:"08:00",icon:"🌄",label:"Drive to Solang Valley",badge:"travel",desc:"15km from Manali. The valley is famous for snow in winter and paragliding in summer."},
+        {time:"10:00",icon:"🎿",label:"Snow Activities",badge:"adventure",desc:"Skiing, snowboarding, snow tubing, zorbing — take your pick depending on season and snow conditions.",tip:"Rent gear locally — prices are fixed and reasonable."},
+        {time:"13:00",icon:"🍖",label:"Roadside Dhaba Lunch",badge:"food",desc:"The mountain dhabas near Solang serve rajma-rice, dal, and aloo that taste 10x better at altitude with fresh mountain air."},
+        {time:"15:30",icon:"🚠",label:"Rohtang Pass or Atal Tunnel",badge:"adventure",desc:"Drive up toward Rohtang Pass (4,000m) for snow views. Or take the newly opened Atal Tunnel to reach Lahaul Spiti valley."},
+        {time:"18:30",icon:"🏠",label:"Return to Hotel",badge:"travel",desc:"Return to Manali as the mountain light turns orange. Cozy evening by a fireplace at your hotel."},
+      ]},
+      { theme:"Dharamshala & McLeod Ganj", activities:[
+        {time:"08:00",icon:"🚗",label:"Drive to Dharamshala",badge:"travel",desc:"~3.5 hours from Manali. McLeod Ganj (Upper Dharamshala) is home to the Dalai Lama and Tibetan Government in Exile."},
+        {time:"12:00",icon:"☸",label:"Tsuglagkhang Complex",badge:"culture",desc:"The main temple of the Dalai Lama — explore the temple, museum, and walk the Kora (circumambulation path) around it."},
+        {time:"14:00",icon:"🥟",label:"Tibetan Lunch at Nick's Italian Kitchen",badge:"food",desc:"Odd name, incredible food — Nick's serves the best momos and Tibetan cuisine in McLeod Ganj."},
+        {time:"16:00",icon:"🌿",label:"Bhagsu Waterfall Trek",badge:"nature",desc:"Short 1.5km trek from McLeod to the scenic Bhagsu Nag waterfall. Refreshing and picturesque."},
+        {time:"18:30",icon:"🧘",label:"Meditation Class",badge:"rest",desc:"Many centres offer drop-in meditation and Buddhist philosophy classes in the evening."},
+      ]},
+    ]
+  },
+
+  goa: {
+    theme:"Sun, Sand & Portuguese Soul",
+    weather:[
+      {icon:"☀",day:"Morning",desc:"Bright & balmy",temp:"26–30°C"},
+      {icon:"🌤",day:"Afternoon",desc:"Hot & sunny",temp:"30–35°C"},
+      {icon:"🌙",day:"Evening",desc:"Warm beach breeze",temp:"24–28°C"},
+    ],
+    packing:["Swimwear & beach cover-up","Sunscreen SPF 50+","Sunglasses","Flip-flops & light shoes","Mosquito repellent (evenings)","Rain jacket (monsoon season)","Cash (beach shacks prefer it)","Party outfit for night out"],
+    tips:["Rent a scooter — best way to explore Goa (₹300–400/day)","Beach shack food is excellent and reasonably priced","Calangute/Baga are party beaches; Palolem/Agonda for peace","Happy Hour at most beach bars is 5–7pm","Taxis are expensive — negotiate before boarding"],
+    days:[
+      { theme:"Arrival & North Goa Beach Hop", activities:[
+        {time:"10:00",icon:"✈",label:"Arrive & Check-in",badge:"travel",desc:"Check into your hotel/beach hut. Rent a scooter immediately — it's the only way to experience Goa properly."},
+        {time:"13:00",icon:"🏖",label:"Baga & Calangute Beach",badge:"nature",desc:"Start at the most famous beaches. Swim, sunbathe, and try water sports — parasailing, jet-ski, banana boat rides."},
+        {time:"16:00",icon:"🍺",label:"Tito's or Britto's Beach Shack",badge:"food",desc:"Cold Kingfisher beer, grilled fish, and prawn curry at a beachside shack. This is Goa living."},
+        {time:"19:00",icon:"🎸",label:"Anjuna Flea Market (Wednesdays) / Vagator Sunset",badge:"explore",desc:"Anjuna market on Wednesdays is legendary. Otherwise, ride up to Vagator for sunset views and live music at Thalassa."},
+        {time:"21:00",icon:"🎉",label:"Nightlife",badge:"adventure",desc:"Goa nights are legendary — LPK (Love Passion Karma), Tito's, Mambo's, or Club Cubana for the full experience."},
+      ]},
+      { theme:"Old Goa Heritage Trail", activities:[
+        {time:"09:00",icon:"⛪",label:"Basilica of Bom Jesus",badge:"culture",desc:"UNESCO World Heritage Site — houses the remains of St. Francis Xavier. Stunning Baroque architecture dating to 1605."},
+        {time:"10:30",icon:"🏛",label:"Se Cathedral & Old Goa Churches",badge:"culture",desc:"The largest church in Asia and an entire street of Portuguese-era churches. Architecture and history combined.",tip:"Wear modest clothing — no sleeveless inside churches."},
+        {time:"13:00",icon:"🍛",label:"Goan Fish Curry Lunch",badge:"food",desc:"Try Ritz Classic or Horseshoe Restaurant for authentic Goan fish curry-rice, vindaloo and xacuti."},
+        {time:"15:00",icon:"🏖",label:"South Goa Beach — Palolem",badge:"nature",desc:"Drive south (1.5 hrs) to peaceful Palolem Beach — crescent-shaped, calm water, perfect for kayaking."},
+        {time:"18:30",icon:"🌅",label:"Sunset at Agonda",badge:"nature",desc:"Agonda is Goa's most serene beach. Watch the sun sink into the Arabian Sea in perfect quiet."},
+      ]},
+      { theme:"Spice Farm & Waterfall", activities:[
+        {time:"09:00",icon:"🌿",label:"Tropical Spice Plantation Tour",badge:"nature",desc:"Visit Sahakari or Savoi Plantation. Walk through cinnamon, vanilla, cardamom, and pepper vines with a guide.",tip:"The plantation lunch included in tours is absolutely delicious."},
+        {time:"12:30",icon:"🥘",label:"Plantation Lunch",badge:"food",desc:"Goan feast under palm trees — fish recheado, prawn balchão, coconut toddy if you dare."},
+        {time:"14:30",icon:"💧",label:"Dudhsagar Waterfalls",badge:"adventure",desc:"One of India's tallest waterfalls (310m) — take a jeep safari through the forest to reach this stunning cascade."},
+        {time:"17:30",icon:"🛁",label:"Spa & Ayurveda Evening",badge:"rest",desc:"Goa has excellent Ayurvedic spas — book a 90-minute Abhyanga massage to end the day perfectly."},
+        {time:"20:00",icon:"🦞",label:"Seafood Dinner at Fisherman's Wharf",badge:"food",desc:"The freshest tiger prawns, lobster and Goan sausages at this iconic riverside restaurant near Panjim."},
+      ]},
+    ]
+  },
+
+  sikkim: {
+    theme:"Buddhist Kingdoms & Himalayan Mist",
+    weather:[
+      {icon:"🌤",day:"Morning",desc:"Clear mountain views",temp:"8–15°C"},
+      {icon:"☁",day:"Afternoon",desc:"Clouds roll in",temp:"15–20°C"},
+      {icon:"🌙",day:"Evening",desc:"Cold & foggy",temp:"5–10°C"},
+    ],
+    packing:["Warm layers (fleece + jacket)","Waterproof shoes","Rain jacket","Sunscreen","Camera (mountains!)","Inner Line Permit documents","Cash (ATMs scarce in valleys)","Warm sleeping clothes"],
+    tips:["Inner Line Permit required for Nathula — get it in Gangtok","Monasteries close during lunch (1–2pm) — plan accordingly","The flowers of Yumthang Valley peak in April-May","Altitude sickness can hit at 3500m+ — acclimatize","Organic food is a pride of Sikkim — try local restaurants"],
+    days:[
+      { theme:"Arrival & Gangtok Exploring", activities:[
+        {time:"10:00",icon:"🚗",label:"Arrive in Gangtok",badge:"travel",desc:"Check into your hotel. Gangtok is a charming hill station with great views of Kangchenjunga on clear mornings."},
+        {time:"13:00",icon:"🥟",label:"Momos & Thukpa Lunch",badge:"food",desc:"Try Taste of Tibet or Dragon Restaurant for the finest momos in Sikkim — steamed, fried, jhol momos."},
+        {time:"14:30",icon:"⛩",label:"Rumtek Monastery",badge:"culture",desc:"One of the largest monasteries in Sikkim — beautiful golden statues, thangka paintings and mountain views."},
+        {time:"17:00",icon:"🌆",label:"MG Marg Evening Walk",badge:"explore",desc:"Gangtok's pedestrian promenade is lined with cafes, handicraft shops and great views. Perfect evening stroll."},
+        {time:"19:30",icon:"🍲",label:"Sikkimese Thali Dinner",badge:"food",desc:"Try Nettle soup, Gundruk, Kinema (fermented soybean) and chhang (millet beer) at a local restaurant."},
+      ]},
+      { theme:"Tsomgo Lake & Nathula Pass", activities:[
+        {time:"07:00",icon:"🚗",label:"Early Drive to Tsomgo",badge:"travel",desc:"40km from Gangtok (1.5 hrs), at 3,780m altitude. Bring your Inner Line Permit."},
+        {time:"09:00",icon:"🏔",label:"Tsomgo Lake",badge:"nature",desc:"This sacred glacial lake sits at 3,780m. Yaks roam the shores; the lake changes colour with the season.",tip:"Don't miss the yak ride around the lake — cheesy but fun!"},
+        {time:"11:00",icon:"🚩",label:"Nathula Pass",badge:"adventure",desc:"The India-China border at 4,310m. Stand at the frontier point — one of the highest motorable passes in the world."},
+        {time:"13:30",icon:"🍜",label:"High Altitude Lunch",badge:"food",desc:"Hot Maggi, momos and salt tea at the army canteen near Nathula. Simple but perfect at altitude."},
+        {time:"16:00",icon:"🌸",label:"Baba Harbhajan Singh Temple",badge:"culture",desc:"A unique temple dedicated to an Indian soldier — revered by both Indian and Chinese soldiers."},
+        {time:"18:30",icon:"🏠",label:"Return to Gangtok",badge:"rest",desc:"Back to Gangtok. Rest — altitude days are tiring even without heavy trekking."},
+      ]},
+      { theme:"Pelling & Kangchenjunga View", activities:[
+        {time:"08:00",icon:"🚗",label:"Drive to Pelling",badge:"travel",desc:"~3 hours from Gangtok. Pelling offers the finest views of Kangchenjunga (8,586m) — the world's 3rd highest peak."},
+        {time:"11:00",icon:"🗻",label:"Kangchenjunga View Point",badge:"nature",desc:"On a clear day you can see three of the world's 14 tallest peaks from here. Jaw-dropping and humbling.",tip:"Clear views are best early morning or just before sunset — clouds gather midday."},
+        {time:"13:00",icon:"⛩",label:"Pemayangtse Monastery",badge:"culture",desc:"One of Sikkim's oldest and most important monasteries. The seven-storey wooden model of Guru Rinpoche's heavenly abode is extraordinary."},
+        {time:"15:30",icon:"🌉",label:"Rabdentse Ruins",badge:"culture",desc:"Ancient capital of Sikkim — a short jungle walk leads to these atmospheric ruins with mountain panoramas."},
+        {time:"19:00",icon:"🌙",label:"Dinner at Pelling Hotel",badge:"rest",desc:"Quiet dinner at your hotel with views of the peaks catching the last light. Order Sikkimese red rice and local vegetables."},
+      ]},
+    ]
+  },
+
+  meghalaya: {
+    theme:"Living Roots & Monsoon Wonderland",
+    weather:[
+      {icon:"🌧",day:"Morning",desc:"Misty & cool",temp:"14–18°C"},
+      {icon:"☁",day:"Afternoon",desc:"Cloudy showers",temp:"18–22°C"},
+      {icon:"🌙",day:"Evening",desc:"Cool & fresh",temp:"12–16°C"},
+    ],
+    packing:["Waterproof jacket (essential!!)","Trekking shoes with grip","Quick-dry clothes","Umbrella","Mosquito repellent","Camera with waterproof case","Power bank","Cash (ATMs scarce outside Shillong)"],
+    tips:["Meghalaya receives the world's highest rainfall — embrace it","The Living Root Bridges require a steep hike — carry water","Dawki river is crystal clear — go in November to March","Mawlynnong is Asia's cleanest village — keep it that way","Khasi, Garo and Jaintia tribes have fascinating cultures"],
+    days:[
+      { theme:"Arrival & Shillong", activities:[
+        {time:"10:00",icon:"✈",label:"Arrive in Shillong",badge:"travel",desc:"Check into your hotel. Shillong is called 'Scotland of the East' — rolling hills, pine forests, waterfalls."},
+        {time:"13:00",icon:"🍛",label:"Jadoh for Lunch",badge:"food",desc:"Try Jadoh (Khasi rice and pork dish) at a local Khasi restaurant — this is the region's staple and it's delicious."},
+        {time:"15:00",icon:"💧",label:"Elephant Falls & Ward's Lake",badge:"nature",desc:"Elephant Falls is a three-tiered waterfall in pine forest. Ward's Lake is a serene boating lake in the city."},
+        {time:"17:00",icon:"🎵",label:"Police Bazaar Evening",badge:"explore",desc:"Shillong is famous for music — live bands play in cafes every evening. Browse the market for Khasi crafts."},
+        {time:"19:30",icon:"🍖",label:"Trattoria or Cloud 9 Dinner",badge:"food",desc:"Shillong surprisingly has excellent cafes and restaurants — try smoked pork, tungrymbai (fermented soybean) and red rice."},
+      ]},
+      { theme:"Cherrapunji Waterfalls", activities:[
+        {time:"08:00",icon:"🚗",label:"Drive to Cherrapunji",badge:"travel",desc:"~55km from Shillong (1.5 hrs). Cherrapunji (Sohra) is one of the wettest places on Earth."},
+        {time:"10:00",icon:"💧",label:"Seven Sisters Falls",badge:"nature",desc:"One of India's most spectacular waterfalls — a 7-pronged cascade plunging 315m into the gorge. Best in monsoon season."},
+        {time:"12:00",icon:"🌉",label:"Double Decker Living Root Bridge",badge:"adventure",desc:"3,500-step trek (3km each way) to this natural wonder — a double-layered bridge grown from tree roots over 500 years.",tip:"Wear grip shoes. The steps are steep and can be slippery. Worth every step."},
+        {time:"16:00",icon:"🍵",label:"Tea Break at Sohra Viewpoint",badge:"food",desc:"Local ginger-honey tea and sim sim (sesame) snacks at the cliff viewpoints overlooking Bangladesh plains."},
+        {time:"18:00",icon:"🌅",label:"Nohkalikai Falls Sunset",badge:"nature",desc:"India's tallest plunge waterfall (340m) — glows golden at sunset. A heartbreaking and beautiful legend surrounds it."},
+      ]},
+      { theme:"Dawki River & Mawlynnong", activities:[
+        {time:"08:00",icon:"🚗",label:"Drive to Dawki",badge:"travel",desc:"~80km from Shillong (2.5 hrs). Dawki river marks the India-Bangladesh border."},
+        {time:"10:30",icon:"🚣",label:"Dawki River Boat Ride",badge:"nature",desc:"The Umngot River at Dawki is so clear you can see the riverbed 20ft below — boats appear to float on glass.",tip:"Morning light is best for photos. Avoid peak noon for clearest water."},
+        {time:"13:00",icon:"🍱",label:"Riverside Lunch",badge:"food",desc:"Simple but fresh food at riverside shacks — rice, dal, local vegetables and grilled fish from the river."},
+        {time:"15:00",icon:"🌿",label:"Mawlynnong — Asia's Cleanest Village",badge:"culture",desc:"This immaculate Khasi village has won Asia's cleanest village award multiple times. Walk through bamboo-dustbin-lined lanes, a tree platform with Bangladesh views.",tip:"Respect the community's dedication to cleanliness — take all your trash with you."},
+        {time:"18:30",icon:"🌙",label:"Drive Back to Shillong",badge:"travel",desc:"Return through winding mountain roads as dusk settles over the valleys."},
+      ]},
+    ]
+  },
+
+  ladakh: {
+    theme:"High Altitude Desert & Ancient Monasteries",
+    weather:[
+      {icon:"☀",day:"Morning",desc:"Bright & cold",temp:"5–12°C"},
+      {icon:"☀",day:"Afternoon",desc:"Sunny & dry",temp:"15–22°C"},
+      {icon:"❄",day:"Evening",desc:"Very cold nights",temp:"-5–5°C"},
+    ],
+    packing:["Extreme warm clothing (jacket, thermal, fleece)","Altitude sickness medication (Diamox)","Sunscreen SPF 80","UV-blocking sunglasses","Trekking boots","Lip balm (extremely dry)","Cash (no ATMs beyond Leh)","Oxygen cylinder (optional for acclimatization)"],
+    tips:["Spend 2 full days in Leh acclimatizing before going higher","Altitude sickness is real — do not ignore headache/nausea","Inner Line Permit needed for Pangong, Nubra, Tso Moriri","Buddhist monasteries are sacred spaces — behave respectfully","The night sky in Ladakh is one of the best in the world"],
+    days:[
+      { theme:"Arrival & Leh Acclimatization", activities:[
+        {time:"10:00",icon:"✈",label:"Arrive in Leh (3,500m)",badge:"travel",desc:"Land at Kushok Bakula Rimpochee Airport — world's 8th highest. Walk slowly to your hotel. Rest ALL afternoon.",tip:"DO NOT exert yourself on day 1. Altitude sickness peaks 12–24 hrs after arrival."},
+        {time:"15:00",icon:"🚶",label:"Gentle Leh Palace Walk",badge:"explore",desc:"Short, flat walk around the bazar only. Buy warm essentials if needed. Don't climb anything."},
+        {time:"18:00",icon:"🫖",label:"Butter Tea & Rest",badge:"rest",desc:"Try Ladakhi butter tea (salty, an acquired taste!) and local barley tsampa at a cafe near the market."},
+        {time:"19:30",icon:"🌙",label:"Early Dinner & Sleep",badge:"rest",desc:"Eat light — soup and bread is ideal for day 1 at altitude. Sleep by 9pm. Your body needs rest to adapt."},
+      ]},
+      { theme:"Leh Palace & Monasteries", activities:[
+        {time:"09:00",icon:"🏯",label:"Leh Palace",badge:"culture",desc:"The 17-storey former royal palace (modelled after the Potala in Tibet) sits above the city. Worth the climb for panoramic views."},
+        {time:"11:00",icon:"☸",label:"Namgyal Tsemo Gompa",badge:"culture",desc:"Ancient monastery above Leh Palace with a giant Maitreya Buddha statue and golden roof. Prayer flags everywhere."},
+        {time:"13:00",icon:"🍲",label:"Tibetan Kitchen Lunch",badge:"food",desc:"Best restaurant in Leh — Thukpa noodle soup, Skyue (Ladakhi stew), and yak butter tea."},
+        {time:"15:00",icon:"⛩",label:"Shanti Stupa",badge:"culture",desc:"White-domed peace stupa on a hilltop — best 360° views of Leh town, Indus Valley, and the Himalayan ranges."},
+        {time:"17:30",icon:"🌄",label:"Sindhu Ghat Sunset",badge:"nature",desc:"Walk to the Indus riverbank as the mountains turn gold and pink in the setting sun."},
+      ]},
+      { theme:"Pangong Lake Day Trip", activities:[
+        {time:"05:30",icon:"🌄",label:"Early Start to Pangong",badge:"travel",desc:"140km from Leh (5–6 hrs via Chang La Pass, 5,360m). Depart at dawn to maximize time at the lake.",tip:"Book a shared cab from Leh the night before — ₹800–1200 per person."},
+        {time:"11:30",icon:"💙",label:"Pangong Tso Lake",badge:"nature",desc:"The iconic blue lake stretching 134km into Tibet. The colours shift from turquoise to cobalt to sapphire as you watch. Genuinely magical."},
+        {time:"13:00",icon:"🍱",label:"Lakeside Lunch",badge:"food",desc:"Basic but memorable — Maggi, momos and rajma-rice at a tent dhaba by the lake with that view."},
+        {time:"15:00",icon:"📸",label:"Merak & Man Tsering Viewpoints",badge:"nature",desc:"Walk further east along the lake shore. The colours and reflections get even better away from the main crowds."},
+        {time:"17:00",icon:"🚗",label:"Return to Leh via Chang La",badge:"travel",desc:"Stop at Chang La Pass (5,360m — world's 3rd highest motorable pass). Sign the register at the army post!"},
+      ]},
+      { theme:"Nubra Valley & Sand Dunes", activities:[
+        {time:"06:00",icon:"🚗",label:"Drive via Khardung La",badge:"travel",desc:"Cross Khardung La (5,602m) — was once the world's highest motorable road. Exhilarating drive through ice and rock."},
+        {time:"10:30",icon:"🏜",label:"Nubra Valley",badge:"nature",desc:"Descend into the lush Nubra Valley — a unexpected green oasis with sand dunes, orchards and the Shyok River."},
+        {time:"13:00",icon:"🐪",label:"Bactrian Camel Ride at Hunder",badge:"adventure",desc:"Double-humped camels (a Silk Road legacy) roam the cold desert dunes. Take a short camel ride at Hunder village."},
+        {time:"15:00",icon:"⛩",label:"Diskit Monastery",badge:"culture",desc:"350-year-old monastery overlooking the valley. The giant Maitreya Buddha (future Buddha) statue is 32 metres tall."},
+        {time:"20:00",icon:"🌟",label:"Night Sky Stargazing",badge:"nature",desc:"Nubra has zero light pollution. The Milky Way is visible with the naked eye. Lay on a blanket and stare upward.",tip:"Bring extra blankets — it drops well below 0°C at night."},
+      ]},
+    ]
+  }
+};
+
+// ═══════════════════════════════════════════
+// BUILD DAY CARDS
+// ═══════════════════════════════════════════
+const data = itinDB[dest] || itinDB["kashmir"];
+
+// Limit days to number of nights booked
+const daysToShow = Math.min(nights, data.days.length);
+const allDays    = data.days.slice(0, daysToShow);
+
+// Add checkout day if not already covered
+if (nights > data.days.length) {
+  // Pad with a generic departure day
+  allDays.push({
+    theme:"Departure Day",
+    activities:[
+      {time:"08:00",icon:"🌅",label:"Morning Stroll",badge:"nature",desc:"Last morning — take a quiet walk and soak in the surroundings one final time."},
+      {time:"10:00",icon:"🛍",label:"Last-Minute Shopping",badge:"explore",desc:"Pick up any remaining souvenirs, local snacks, or gifts for folks back home."},
+      {time:"13:00",icon:"🍽",label:"Farewell Lunch",badge:"food",desc:"Eat your favourite meal from the trip one last time at the spot you loved most."},
+      {time:"15:00",icon:"✈",label:"Checkout & Departure",badge:"travel",desc:"Check out of your hotel and head to the airport/station. Safe travels!"},
+    ]
+  });
+}
+
+// Compute date per day
+function addDays(dateStr, n) {
+  if (!dateStr) return null;
+  const d = new Date(dateStr);
+  d.setDate(d.getDate() + n);
+  return d.toISOString().split("T")[0];
+}
+function dayLabel(dateStr) {
+  if (!dateStr) return "";
+  return new Date(dateStr).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"});
+}
+
+const container = document.getElementById("dayCards");
+allDays.forEach((day, i) => {
+  const dayDate = addDays(checkin, i);
+  const section = document.createElement("div");
+  section.className = "day-section" + (i === 0 ? " open" : "");
+  section.style.animationDelay = `${i * 0.07}s`;
+
+  // Hotel highlight only on day 1
+  const hotelBanner = i === 0 ? `
+    <div class="hotel-card">
+      <div class="hotel-icon">🏨</div>
+      <div class="hotel-info">
+        <h4>${hotel}</h4>
+        <div class="hotel-meta">
+          <span>⭐ ${rating}</span>
+          <span>📍 ${area || destLabel}</span>
+          <span>🌙 ${nights} nights</span>
+          <span>${fmt(price)}/night</span>
+        </div>
+      </div>
+    </div>` : "";
+
+  const activities = day.activities.map(a => `
+    <div class="tl-item">
+      <div class="tl-left">
+        <div class="tl-time">${a.time}</div>
+        <div class="tl-dot">${a.icon}</div>
+      </div>
+      <div class="tl-right">
+        <div class="tl-card">
+          <div class="tl-card-top">
+            <span class="tl-activity">${a.label}</span>
+            <span class="tl-badge badge-${a.badge}">${a.badge}</span>
+          </div>
+          <div class="tl-desc">${a.desc}</div>
+          ${a.tip ? `<div class="tl-tip">💡 ${a.tip}</div>` : ""}
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  section.innerHTML = `
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-num">${i + 1}</div>
+      <div class="day-title-block">
+        <div class="day-date">${dayDate ? dayLabel(dayDate) : "Day " + (i+1)}</div>
+        <div class="day-title">${day.theme}</div>
+      </div>
+      <div class="day-chevron">▾</div>
+    </div>
+    <div class="day-body">
+      ${hotelBanner}
+      <div class="timeline">${activities}</div>
+    </div>
+  `;
+  container.appendChild(section);
+});
+
+function toggleDay(header) {
+  header.parentElement.classList.toggle("open");
+}
+
+// ═══════════════════════════════════════════
+// COST SIDEBAR
+// ═══════════════════════════════════════════
+document.getElementById("costHotel").textContent       = fmt(hotelBase);
+document.getElementById("costTax").textContent         = fmt(tax);
+document.getElementById("costFood").textContent        = fmt(food);
+document.getElementById("costActivities").textContent  = fmt(activities);
+document.getElementById("costTransport").textContent   = fmt(transport);
+document.getElementById("costTotal").textContent       = fmt(grandTotal);
+
+// ═══════════════════════════════════════════
+// PACKING LIST
+// ═══════════════════════════════════════════
+const packing = data.packing || [];
+document.getElementById("packingList").innerHTML = packing.map((item, i) => `
+  <div class="checklist-item">
+    <div class="check-box" id="cb${i}" onclick="toggleCheck(${i})"></div>
+    <span>${item}</span>
+  </div>
+`).join("");
+
+function toggleCheck(i) {
+  const cb = document.getElementById("cb" + i);
+  cb.classList.toggle("checked");
+  cb.textContent = cb.classList.contains("checked") ? "✓" : "";
+}
+
+// ═══════════════════════════════════════════
+// WEATHER SIDEBAR
+// ═══════════════════════════════════════════
+const weather = data.weather || [];
+document.getElementById("weatherList").innerHTML = weather.map(w => `
+  <div class="weather-row">
+    <div class="weather-icon">${w.icon}</div>
+    <div class="weather-info">
+      <div class="weather-day">${w.day}</div>
+      <div class="weather-desc">${w.desc}</div>
+    </div>
+    <div class="weather-temp">${w.temp}</div>
+  </div>
+`).join("");
+
+// ═══════════════════════════════════════════
+// LOCAL TIPS SIDEBAR
+// ═══════════════════════════════════════════
+const tips = data.tips || [];
+document.getElementById("localTips").innerHTML = tips.map(t => `
+  <div class="checklist-item">
+    <span style="color:var(--gold);font-size:0.9rem;flex-shrink:0">✦</span>
+    <span>${t}</span>
+  </div>
+`).join("");
+
+// ═══════════════════════════════════════════
+// COPY SUMMARY
+// ═══════════════════════════════════════════
+function copyItinerary() {
+  const lines = [
+    `🗺 Happy Routes — ${destLabel} Itinerary`,
+    `🏨 Hotel: ${hotel} (${hotelType})`,
+    `📍 Area: ${area || destLabel}`,
+    `📅 Check-in: ${fmtDate(checkin)}`,
+    `📅 Check-out: ${fmtDate(checkout)}`,
+    `🌙 Duration: ${nights} nights`,
+    `👥 Guests: ${guests}`,
+    ``,
+    `💰 Estimated Costs:`,
+    `  Hotel: ${fmt(hotelBase)} + Tax ${fmt(tax)}`,
+    `  Food: ${fmt(food)} | Activities: ${fmt(activities)} | Transport: ${fmt(transport)}`,
+    `  Total: ${fmt(grandTotal)}`,
+    ``,
+    ...allDays.map((d,i) => `Day ${i+1}: ${d.theme}`),
+    ``,
+    `Generated by Happy Routes 🌍`
+  ];
+  navigator.clipboard.writeText(lines.join("\n"))
+    .then(() => alert("Itinerary copied to clipboard! 📋"))
+    .catch(() => alert("Copy failed — please select and copy manually."));
+}
+</script>
+</body>
+</html>

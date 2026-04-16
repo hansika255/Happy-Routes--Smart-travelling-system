@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Stay – Happy Routes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream:#fdf8f2; --warm:#fffcf7; --parchment:#f5ede0;
+      --blush:#fce8dc; --sage:#e8ede0; --lavender:#ede8f5;
+      --text-dark:#2c1810; --text-mid:#5c3317; --text-soft:#8a6550; --text-muted:#b89880;
+      --border:#e8d5c0; --border-light:#f0e4d4;
+      --green-dark:#1a3a2a; --green:#2d6a4a; --green-light:#52b788;
+      --shadow-sm:0 1px 4px rgba(44,24,16,.06); --shadow-md:0 4px 16px rgba(44,24,16,.10);
+      --shadow-lg:0 8px 32px rgba(44,24,16,.13); --shadow-xl:0 16px 48px rgba(44,24,16,.16);
+      --r-sm:8px; --r-md:14px; --r-lg:20px; --r-xl:28px;
+      --font-display:'Cormorant Garamond',serif; --font-body:'DM Sans',sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:var(--font-body);background:var(--cream);color:var(--text-dark);min-height:100vh;}
+
+    /* HEADER */
+    .stay-header{background:linear-gradient(135deg,#1a3a2a 0%,#2d6a4a 60%,#52b788 100%);padding:52px 40px 44px;position:relative;overflow:hidden;}
+    .stay-header::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:36px;background:var(--cream);border-radius:36px 36px 0 0;}
+    .header-inner{position:relative;z-index:1;max-width:1100px;margin:0 auto;}
+    .back-link{display:inline-flex;align-items:center;gap:6px;color:rgba(255,255,255,0.7);font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;margin-bottom:16px;transition:color 0.2s;}
+    .back-link:hover{color:#fff;}
+    .header-badge{display:inline-block;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.85);font-size:0.72rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;padding:5px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);margin-bottom:14px;}
+    .stay-header h1{font-family:var(--font-display);font-size:clamp(2rem,4vw,3rem);font-weight:600;color:#fff;margin-bottom:10px;}
+    .dest-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:8px 18px;border-radius:999px;font-size:0.9rem;font-weight:500;backdrop-filter:blur(8px);}
+
+    /* AREA STRIP */
+    .area-strip{background:var(--warm);border-bottom:1px solid var(--border-light);padding:16px 40px;}
+    .area-strip-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+    .area-label{font-size:0.78rem;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:0.08em;white-space:nowrap;}
+    .area-chips{display:flex;gap:8px;flex-wrap:wrap;}
+    .area-chip{padding:7px 16px;border-radius:999px;border:1.5px solid var(--border);background:var(--cream);color:var(--text-mid);font-size:0.82rem;font-weight:500;cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+    .area-chip:hover{border-color:var(--green-light);color:var(--green-dark);background:#f0faf5;}
+    .area-chip.selected{background:var(--green);border-color:var(--green);color:#fff;}
+
+    /* DATES ROW */
+    .dates-row{background:var(--warm);border-bottom:1px solid var(--border-light);padding:14px 40px;}
+    .dates-row-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+    .date-group{display:flex;align-items:center;gap:8px;}
+    .date-group label{font-size:0.78rem;font-weight:600;color:var(--text-soft);text-transform:uppercase;letter-spacing:0.07em;white-space:nowrap;}
+    .date-input,.guests-input{padding:10px 13px;border:2px solid var(--border);border-radius:var(--r-sm);background:var(--cream);color:var(--text-dark);font-family:var(--font-body);font-size:0.87rem;cursor:pointer;}
+    .date-input:focus,.guests-input:focus{outline:none;border-color:var(--green-light);box-shadow:0 0 0 3px rgba(82,183,136,0.15);}
+    .guests-input{width:80px;}
+    .nights-badge{background:#e8f5e9;color:var(--green);border-radius:999px;padding:7px 14px;font-size:0.82rem;font-weight:600;}
+
+    /* FILTER BAR */
+    .filter-bar{background:var(--parchment);border-bottom:1px solid var(--border);padding:14px 40px;position:sticky;top:0;z-index:50;box-shadow:var(--shadow-sm);}
+    .filter-bar-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+    .filter-label{font-size:0.7rem;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:0.1em;white-space:nowrap;}
+    .pill-label{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;border:1.5px solid var(--border);background:var(--warm);color:var(--text-mid);font-size:0.8rem;font-weight:500;cursor:pointer;transition:all 0.15s;white-space:nowrap;user-select:none;}
+    .pill-label:hover{border-color:var(--green-light);background:#f0faf5;color:var(--green-dark);}
+    .pill-label input{display:none;}
+    .pill-label:has(input:checked){background:var(--green);border-color:var(--green);color:#fff;}
+    .filter-divider{width:1px;height:22px;background:var(--border);flex-shrink:0;}
+    .sort-select{appearance:none;padding:6px 28px 6px 12px;border:1.5px solid var(--border);border-radius:999px;background:var(--warm);color:var(--text-mid);font-family:var(--font-body);font-size:0.8rem;font-weight:500;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2352b788' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;}
+    .sort-select:focus{outline:none;border-color:var(--green-light);}
+    .results-count{margin-left:auto;font-size:0.82rem;color:var(--text-muted);font-weight:500;white-space:nowrap;}
+    .results-count strong{color:var(--text-mid);font-weight:700;}
+    .clear-btn{background:none;border:1.5px solid var(--border);border-radius:999px;padding:5px 13px;font-family:var(--font-body);font-size:0.77rem;font-weight:600;color:var(--text-soft);cursor:pointer;transition:all 0.15s;}
+    .clear-btn:hover{border-color:var(--green-light);color:var(--green);}
+
+    /* LAYOUT */
+    .stay-layout{max-width:1100px;margin:0 auto;padding:28px 40px 60px;display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start;}
+    .results-section{display:flex;flex-direction:column;gap:14px;}
+    .empty-state{text-align:center;padding:60px 20px;color:var(--text-muted);}
+    .empty-icon{font-size:3rem;margin-bottom:14px;opacity:0.5;}
+
+    /* STAY CARD */
+    .stay-card{background:var(--warm);border-radius:var(--r-lg);border:1.5px solid var(--border-light);padding:20px 24px;display:grid;grid-template-columns:68px 1fr auto auto;align-items:center;gap:16px;box-shadow:var(--shadow-sm);transition:all 0.2s;position:relative;overflow:hidden;animation:cardIn 0.3s ease both;}
+    @keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .stay-card:hover{box-shadow:var(--shadow-md);border-color:#b2dfcf;transform:translateY(-2px);}
+    .stay-card.featured{border-color:var(--green-light);background:linear-gradient(135deg,var(--warm) 0%,#f0faf5 100%);}
+    .featured-ribbon{position:absolute;top:12px;right:-22px;background:var(--green);color:#fff;font-size:0.6rem;font-weight:700;letter-spacing:0.1em;padding:4px 30px;transform:rotate(35deg);transform-origin:right top;}
+    .stay-icon-col{width:60px;height:60px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;}
+    .stay-icon-col.lodge{background:#f5f0e8;} .stay-icon-col.hostel{background:var(--lavender);}
+    .stay-icon-col.guesthouse{background:var(--sage);} .stay-icon-col.hotel2{background:var(--blush);}
+    .stay-icon-col.hotel3{background:#f0eafa;} .stay-icon-col.hotel4{background:#fff3cd;}
+    .stay-icon-col.hotel5{background:#fce4ec;} .stay-icon-col.hotel7{background:#e8f5e9;}
+    .stay-icon-col.resort{background:#e3f2fd;} .stay-icon-col.villa{background:#fdf6ec;}
+    .stay-icon-col.homestay{background:#f3e5f5;} .stay-icon-col.camping{background:#e8f5e0;}
+    .stay-details{min-width:0;}
+    .stay-top-row{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;}
+    .stay-name{font-family:var(--font-display);font-size:1.12rem;font-weight:600;color:var(--text-dark);}
+    .stay-type-badge{font-size:0.63rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;padding:2px 8px;border-radius:999px;}
+    .badge-lodge{background:#f5f0e8;color:#7a5c30;} .badge-hostel{background:var(--lavender);color:#4a2a7a;}
+    .badge-guesthouse{background:var(--sage);color:#3a5a2a;} .badge-hotel2{background:var(--blush);color:#7a3520;}
+    .badge-hotel3{background:#f0eafa;color:#4a2a7a;} .badge-hotel4{background:#fff3cd;color:#7a5c00;}
+    .badge-hotel5{background:#fce4ec;color:#8a1a3a;} .badge-hotel7{background:#e8f5e9;color:#1a5c2a;}
+    .badge-resort{background:#e3f2fd;color:#0d47a1;} .badge-villa{background:#fdf6ec;color:#7a4520;}
+    .badge-homestay{background:#f3e5f5;color:#6a1b9a;} .badge-camping{background:#e8f5e0;color:#2e7d32;}
+    .stars{color:#f5a623;font-size:0.82rem;letter-spacing:1px;}
+    .stay-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px;}
+    .meta-item{display:flex;align-items:center;gap:4px;font-size:0.8rem;color:var(--text-soft);}
+    .meta-bold{font-weight:600;color:var(--text-mid);}
+    .amenity-tags{margin-top:7px;}
+    .amenity-tag{display:inline-block;background:var(--sage);color:#3a5a2a;border-radius:999px;padding:3px 9px;font-size:0.7rem;font-weight:600;margin:2px 2px;}
+    .stay-rating{text-align:center;flex-shrink:0;min-width:76px;}
+    .rating-score{font-family:var(--font-display);font-size:1.9rem;font-weight:700;color:var(--green);line-height:1;}
+    .rating-label{font-size:0.65rem;color:var(--text-muted);margin-top:2px;}
+    .rating-count{font-size:0.68rem;color:var(--text-muted);}
+    .stay-action{text-align:right;flex-shrink:0;min-width:116px;}
+    .price-main{font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:var(--text-dark);line-height:1;}
+    .price-sub{font-size:0.68rem;color:var(--text-muted);margin-bottom:3px;margin-top:2px;}
+    .price-total{font-size:0.73rem;color:var(--text-soft);font-weight:600;margin-bottom:9px;}
+    .book-btn{background:linear-gradient(135deg,var(--green),var(--green-light));color:#fff;border:none;border-radius:var(--r-sm);padding:10px 16px;font-family:var(--font-body);font-size:0.8rem;font-weight:600;cursor:pointer;width:100%;transition:all 0.2s;box-shadow:0 3px 10px rgba(45,106,74,0.3);}
+    .book-btn:hover{background:linear-gradient(135deg,#1a5c3a,#40a870);transform:translateY(-1px);box-shadow:0 5px 16px rgba(45,106,74,0.4);}
+
+    /* SIDEBAR */
+    .side-panel{display:flex;flex-direction:column;gap:16px;position:sticky;top:70px;}
+    .side-card{background:var(--warm);border-radius:var(--r-lg);border:1.5px solid var(--border-light);padding:20px;box-shadow:var(--shadow-sm);}
+    .side-card-title{font-family:var(--font-display);font-size:1.05rem;font-weight:600;color:var(--text-dark);margin-bottom:12px;}
+    .side-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border-light);font-size:0.83rem;}
+    .side-row:last-of-type{border-bottom:none;}
+    .side-label{color:var(--text-soft);}
+    .side-val{font-weight:600;color:var(--text-mid);}
+    .selected-card{display:none;}
+    .selected-card.visible{display:block;}
+    .breakdown-row{display:flex;justify-content:space-between;padding:5px 0;font-size:0.83rem;}
+    .breakdown-total{display:flex;justify-content:space-between;padding:10px 0 0;margin-top:8px;border-top:2px solid var(--border);font-weight:700;font-size:1rem;}
+    .tip-item{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid var(--border-light);font-size:0.8rem;color:var(--text-soft);line-height:1.4;}
+    .tip-item:last-child{border-bottom:none;}
+
+    /* MODAL */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,58,42,0.55);z-index:200;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);}
+    .modal-box{background:var(--warm);border-radius:var(--r-xl);padding:38px;max-width:440px;width:100%;box-shadow:var(--shadow-xl);animation:cardIn 0.3s ease both;}
+
+    @media(max-width:768px){
+      .stay-layout{grid-template-columns:1fr;padding:16px 20px 40px;}
+      .stay-card{grid-template-columns:56px 1fr;grid-template-rows:auto auto;}
+      .stay-rating,.stay-action{grid-column:2;}
+      .stay-header,.area-strip,.dates-row,.filter-bar{padding-left:20px;padding-right:20px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="stay-header">
+  <div class="header-inner">
+    <a class="back-link" id="backLink" href="#">← Back to Destination</a>
+    <div class="header-badge">🏨 Step 2 — Find Your Stay</div>
+    <h1>Where Will You Stay?</h1>
+    <div class="dest-chip"><span>📍</span><span id="destDisplay">Loading…</span></div>
+  </div>
+</div>
+
+<!-- AREA CHIPS -->
+<div class="area-strip">
+  <div class="area-strip-inner">
+    <span class="area-label">📍 Area:</span>
+    <div class="area-chips" id="areaChips">
+      <div class="area-chip selected" data-area="all" onclick="selectArea(this)">All Areas</div>
+    </div>
+  </div>
+</div>
+
+<!-- DATES -->
+<div class="dates-row">
+  <div class="dates-row-inner">
+    <div class="date-group">
+      <label>Check-in</label>
+      <input type="date" class="date-input" id="checkinDate">
+    </div>
+    <div class="date-group">
+      <label>Check-out</label>
+      <input type="date" class="date-input" id="checkoutDate">
+    </div>
+    <div class="date-group">
+      <label>Guests</label>
+      <input type="number" class="guests-input" id="guestCount" min="1" max="20" value="2">
+    </div>
+    <div class="nights-badge" id="nightsBadge">🌙 2 nights</div>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<div class="filter-bar">
+  <div class="filter-bar-inner">
+    <span class="filter-label">Type:</span>
+    <label class="pill-label"><input type="checkbox" id="f-lodge" onchange="applyFilters()">🏕 Lodge/Camp</label>
+    <label class="pill-label"><input type="checkbox" id="f-budget" onchange="applyFilters()">🛏 Budget</label>
+    <label class="pill-label"><input type="checkbox" id="f-mid" onchange="applyFilters()">🏨 Mid-range</label>
+    <label class="pill-label"><input type="checkbox" id="f-luxury" onchange="applyFilters()">⭐ Luxury</label>
+    <label class="pill-label"><input type="checkbox" id="f-villa" onchange="applyFilters()">🏡 Villa/Homestay</label>
+    <div class="filter-divider"></div>
+    <span class="filter-label">Price/night:</span>
+    <label class="pill-label"><input type="radio" name="pf" value="under1000" onchange="applyFilters()">Under ₹1k</label>
+    <label class="pill-label"><input type="radio" name="pf" value="1000-3000" onchange="applyFilters()">₹1k–3k</label>
+    <label class="pill-label"><input type="radio" name="pf" value="3000-8000" onchange="applyFilters()">₹3k–8k</label>
+    <label class="pill-label"><input type="radio" name="pf" value="8000-25000" onchange="applyFilters()">₹8k–25k</label>
+    <label class="pill-label"><input type="radio" name="pf" value="above25000" onchange="applyFilters()">₹25k+</label>
+    <div class="filter-divider"></div>
+    <select class="sort-select" id="sortStay" onchange="applyFilters()">
+      <option value="">Sort: Recommended</option>
+      <option value="low">Price: Low → High</option>
+      <option value="high">Price: High → Low</option>
+      <option value="rating">Top Rated</option>
+    </select>
+    <span class="results-count" id="resultsInfo"><strong>–</strong> properties</span>
+    <button class="clear-btn" onclick="clearFilters()">✕ Clear</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="stay-layout">
+  <div class="results-section" id="resultsContainer">
+    <div class="empty-state"><div class="empty-icon">🏨</div><p>Loading stays…</p></div>
+  </div>
+
+  <aside class="side-panel">
+    <div class="side-card">
+      <div class="side-card-title">🗺 Trip Summary</div>
+      <div class="side-row"><span class="side-label">Destination</span><span class="side-val" id="sideDestination">—</span></div>
+      <div class="side-row"><span class="side-label">Area</span><span class="side-val" id="sideArea">All Areas</span></div>
+      <div class="side-row"><span class="side-label">Check-in</span><span class="side-val" id="sideCheckin">—</span></div>
+      <div class="side-row"><span class="side-label">Check-out</span><span class="side-val" id="sideCheckout">—</span></div>
+      <div class="side-row"><span class="side-label">Guests</span><span class="side-val" id="sideGuests">2 guests</span></div>
+      <div class="side-row"><span class="side-label">Duration</span><span class="side-val" id="sideNights">2 nights</span></div>
+    </div>
+
+    <div class="side-card selected-card" id="selectedStayCard">
+      <div class="side-card-title">🏨 Price Breakdown</div>
+      <div class="breakdown-row"><span>Property</span><span id="selStayName" style="font-weight:600;text-align:right;max-width:140px;font-size:0.8rem">—</span></div>
+      <div class="breakdown-row"><span>Per night</span><span id="selStayRate">—</span></div>
+      <div class="breakdown-row"><span>Nights</span><span id="selStayNights">—</span></div>
+      <div class="breakdown-row"><span>Guests</span><span id="selStayGuests">—</span></div>
+      <div class="breakdown-row"><span>Taxes (12%)</span><span id="selStayTax">—</span></div>
+      <div class="breakdown-total"><span>Total</span><span id="selStayTotal" style="color:var(--green)">—</span></div>
+    </div>
+
+    <div class="side-card">
+      <div class="side-card-title">💡 Stay Tips</div>
+      <div class="tip-item">📅 Book 2 weeks ahead for peak season (Oct–Jan for hills).</div>
+      <div class="tip-item">🧾 Check if breakfast is included — saves ₹300–600/day.</div>
+      <div class="tip-item">🔌 Mountain properties may have power cuts. Carry a power bank.</div>
+      <div class="tip-item">❄️ Check for heating in hill stations — not all budget places have it.</div>
+      <div class="tip-item">🛡 Always verify check-in time and cancellation policy before booking.</div>
+    </div>
+    <div class="side-card">
+      <div class="side-card-title">SOS Help</div>
+      <div class="tip-item">🚨 Open the SOS page to send your live location to the tourism team and your registered guardian.</div>
+      <a href="/sos" style="display:block;text-align:center;text-decoration:none;background:linear-gradient(135deg,#c44536,#8e1b1b);color:#fff;border-radius:var(--r-sm);padding:12px 16px;font-weight:600;box-shadow:0 4px 14px rgba(196,69,54,0.3);">Open SOS →</a>
+    </div>
+    <div class="side-card">
+      <div class="side-card-title">Tour Guide</div>
+      <div class="tip-item">Request a verified local guide for {{ destination|title }} and let them accept from their own dashboard.</div>
+      <a href="/guide-booking?destination={{ destination|title }}" style="display:block;text-align:center;text-decoration:none;background:linear-gradient(135deg,#2d6a4a,#1b4332);color:#fff;border-radius:var(--r-sm);padding:12px 16px;font-weight:600;box-shadow:0 4px 14px rgba(45,106,74,0.28);">Book Tour Guide →</a>
+    </div>
+  </aside>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="stayModal">
+  <div class="modal-box">
+    <div style="font-size:2.5rem;text-align:center;margin-bottom:10px">🎉</div>
+    <h2 style="font-family:var(--font-display);font-size:1.6rem;text-align:center;color:var(--green);margin-bottom:6px">Stay Booked!</h2>
+    <p style="text-align:center;color:var(--text-muted);font-size:0.85rem;margin-bottom:20px">This is a demo — no real booking made.</p>
+    <div style="background:var(--parchment);border-radius:var(--r-md);padding:18px;margin-bottom:16px">
+      <div id="stayModalDetails" style="font-size:0.88rem;color:var(--text-mid);line-height:2.1"></div>
+    </div>
+    <div style="background:#e8f5e9;border-radius:var(--r-sm);padding:12px 16px;margin-bottom:18px;font-size:0.78rem;color:var(--green)">
+      📌 In a real system, a confirmation would be sent to your email.
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button onclick="closeModal()" style="flex:1;background:var(--parchment);color:var(--text-mid);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:12px;font-family:var(--font-body);font-size:0.86rem;font-weight:600;cursor:pointer">Close</button>
+      <button onclick="goToGuideBooking()" style="flex:2;background:linear-gradient(135deg,#1b4332,#2d6a4a);color:#fff;border:none;border-radius:var(--r-sm);padding:12px;font-family:var(--font-body);font-size:0.86rem;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(27,67,50,0.3)">🧭 Book Guide →</button>
+      <button onclick="goToItinerary()" style="flex:2;background:linear-gradient(135deg,var(--green),var(--green-light));color:#fff;border:none;border-radius:var(--r-sm);padding:12px;font-family:var(--font-body);font-size:0.86rem;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(45,106,74,0.3)">🗺 Show Itinerary →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// AREAS DATABASE
+// ═══════════════════════════════════════════
+const areasDB = {
+  punjab:      ["Amritsar", "Chandigarh", "Ludhiana", "Patiala", "Jalandhar", "Wagah Border"],
+  kashmir:     ["Dal Lake", "Gulmarg", "Pahalgam", "Sonamarg", "Srinagar City", "Nagin Lake"],
+  uttarakhand: ["Rishikesh", "Haridwar", "Mussoorie", "Nainital", "Auli", "Jim Corbett"],
+  rajasthan:   ["Jaipur", "Jodhpur", "Udaipur", "Jaisalmer", "Pushkar", "Ranthambore"],
+  kerala:      ["Alleppey", "Munnar", "Wayanad", "Kovalam", "Kochi", "Thekkady"],
+  himachal:    ["Shimla", "Manali", "Dharamshala", "Kasol", "Spiti", "Dalhousie"],
+  goa:         ["North Goa", "South Goa", "Panaji", "Calangute", "Anjuna", "Palolem"],
+  sikkim:      ["Gangtok", "Pelling", "Namchi", "Ravangla", "Lachung", "Yuksom"],
+  meghalaya:   ["Shillong", "Cherrapunji", "Mawlynnong", "Dawki", "Tura", "Jowai"],
+  ladakh:      ["Leh", "Pangong", "Nubra Valley", "Kargil", "Diskit", "Tso Moriri"]
+};
+
+// ═══════════════════════════════════════════
+// STAYS DATABASE — ALL 10 DESTINATIONS
+// ═══════════════════════════════════════════
+const staysDB = {
+
+  punjab: [
+    { name:"Golden Temple Guesthouse",     type:"Guesthouse", tier:"guesthouse", stars:0, area:"Amritsar",     price:900,   rating:4.5, reviews:620,  amenities:["Temple View","WiFi","Breakfast"],          featured:false },
+    { name:"Zostel Amritsar",              type:"Hostel",     tier:"hostel",     stars:0, area:"Amritsar",     price:550,   rating:4.4, reviews:1100, amenities:["WiFi","Lockers","Common Kitchen"],          featured:false },
+    { name:"Backpackers Punjab",           type:"Hostel",     tier:"hostel",     stars:0, area:"Amritsar",     price:480,   rating:4.2, reviews:760,  amenities:["WiFi","Dorm Beds","Common Lounge"],         featured:false },
+    { name:"Hotel Swaran",                 type:"2★ Hotel",   tier:"hotel2",     stars:2, area:"Amritsar",     price:1600,  rating:3.8, reviews:390,  amenities:["WiFi","Hot Water","AC","TV"],               featured:false },
+    { name:"Hotel Gold",                   type:"2★ Hotel",   tier:"hotel2",     stars:2, area:"Ludhiana",     price:1800,  rating:3.9, reviews:280,  amenities:["WiFi","AC","Parking"],                     featured:false },
+    { name:"Hotel Mohan International",    type:"3★ Hotel",   tier:"hotel3",     stars:3, area:"Amritsar",     price:2600,  rating:4.1, reviews:470,  amenities:["WiFi","Breakfast","Restaurant"],            featured:false },
+    { name:"Hyatt Place Amritsar",         type:"4★ Hotel",   tier:"hotel4",     stars:4, area:"Amritsar",     price:5800,  rating:4.5, reviews:810,  amenities:["Pool","WiFi","Spa","Breakfast"],            featured:false },
+    { name:"Taj Swarna Amritsar",          type:"5★ Hotel",   tier:"hotel5",     stars:5, area:"Amritsar",     price:14000, rating:4.8, reviews:1200, amenities:["Pool","Spa","Fine Dining","WiFi"],          featured:true  },
+    { name:"Radisson Blu Amritsar",        type:"5★ Hotel",   tier:"hotel5",     stars:5, area:"Amritsar",     price:11000, rating:4.6, reviews:940,  amenities:["Pool","Spa","WiFi","Restaurant"],           featured:false },
+    { name:"Chandigarh Hyatt Regency",     type:"5★ Hotel",   tier:"hotel5",     stars:5, area:"Chandigarh",   price:13000, rating:4.7, reviews:1050, amenities:["Pool","Spa","Fine Dining","WiFi"],          featured:false },
+    { name:"Patiala Heritage Haveli",      type:"Villa",      tier:"villa",      stars:0, area:"Patiala",      price:7500,  rating:4.6, reviews:140,  amenities:["Heritage Property","3BHK","Garden"],        featured:false },
+    { name:"Wagah Border Homestay",        type:"Homestay",   tier:"homestay",   stars:0, area:"Wagah Border",  price:950,  rating:4.5, reviews:210,  amenities:["Home Meals","WiFi","Border Visit"],         featured:false },
+    { name:"Punjab Countryside Camp",      type:"Camping",    tier:"camping",    stars:0, area:"Jalandhar",     price:700,  rating:4.2, reviews:180,  amenities:["Bonfire","Meals","Rural Experience"],       featured:false },
+    { name:"Golden Haveli Boutique",       type:"3★ Hotel",   tier:"hotel3",     stars:3, area:"Amritsar",     price:3200,  rating:4.3, reviews:390,  amenities:["Heritage Rooms","Rooftop","WiFi"],          featured:true  },
+    { name:"JW Marriott Chandigarh",       type:"5★ Hotel",   tier:"hotel5",     stars:5, area:"Chandigarh",   price:15000, rating:4.8, reviews:1100, amenities:["Rooftop Bar","Pool","Spa","WiFi"],          featured:false },
+    { name:"Le Méridien Chandigarh",       type:"4★ Hotel",   tier:"hotel4",     stars:4, area:"Chandigarh",   price:7200,  rating:4.4, reviews:680,  amenities:["Pool","WiFi","Restaurant","Gym"],           featured:false },
+  ],
+
+  kashmir: [
+    { name:"Houseboat Heritage Dal",       type:"Houseboat",  tier:"lodge",      stars:0, area:"Dal Lake",     price:2200,  rating:4.7, reviews:1840, amenities:["Dal View","Shikara Ride","Home Meals","WiFi"], featured:true  },
+    { name:"Houseboat New Buckingham",     type:"Houseboat",  tier:"lodge",      stars:0, area:"Dal Lake",     price:1800,  rating:4.5, reviews:1200, amenities:["Dal Lake","Shikara","Breakfast","WiFi"],       featured:false },
+    { name:"Houseboat Young Taj",          type:"Houseboat",  tier:"lodge",      stars:0, area:"Nagin Lake",   price:1500,  rating:4.3, reviews:760,  amenities:["Nagin Lake","Quiet Location","Meals"],         featured:false },
+    { name:"Zostel Srinagar",              type:"Hostel",     tier:"hostel",     stars:0, area:"Dal Lake",     price:620,   rating:4.4, reviews:940,  amenities:["WiFi","Dal View","Common Kitchen"],            featured:false },
+    { name:"Hotel Grand Mumtaz",           type:"3★ Hotel",   tier:"hotel3",     stars:3, area:"Srinagar City",price:3200,  rating:4.1, reviews:510,  amenities:["WiFi","Breakfast","Mountain View"],            featured:false },
+    { name:"Hotel Boulevard",              type:"3★ Hotel",   tier:"hotel3",     stars:3, area:"Dal Lake",     price:2800,  rating:4.0, reviews:430,  amenities:["Dal View","WiFi","Restaurant"],                featured:false },
+    { name:"Pahalgam Pine Spring Hotel",   type:"3★ Hotel",   tier:"hotel3",     stars:3, area:"Pahalgam",     price:3500,  rating:4.2, reviews:380,  amenities:["River View","WiFi","Breakfast","Trekking"],    featured:false },
+    { name:"Lalit Grand Palace Srinagar",  type:"5★ Palace",  tier:"hotel5",     stars:5, area:"Srinagar City",price:22000, rating:4.8, reviews:1100, amenities:["Palace","Pool","Spa","Fine Dining","Garden"],  featured:true  },
+    { name:"Vivanta Dal View",             type:"5★ Hotel",   tier:"hotel5",     stars:5, area:"Dal Lake",     price:18000, rating:4.7, reviews:890,  amenities:["Dal View","Spa","Pool","Fine Dining","WiFi"],  featured:false },
+    { name:"The Khyber Gulmarg Resort",    type:"5★ Resort",  tier:"hotel5",     stars:5, area:"Gulmarg",      price:25000, rating:4.9, reviews:720,  amenities:["Ski Resort","Spa","Gondola View","Fine Dining"],featured:true  },
+    { name:"Gulmarg Snow Lodge",           type:"Lodge",      tier:"lodge",      stars:0, area:"Gulmarg",      price:2800,  rating:4.5, reviews:310,  amenities:["Ski Access","Bonfire","Meals","Snow View"],    featured:false },
+    { name:"Sonamarg Glacier Camp",        type:"Camping",    tier:"camping",    stars:0, area:"Sonamarg",     price:1200,  rating:4.6, reviews:420,  amenities:["Glacier View","Bonfire","Meals","Horse Ride"], featured:false },
+    { name:"Pahalgam Wilderness Camp",     type:"Camping",    tier:"camping",    stars:0, area:"Pahalgam",     price:950,   rating:4.4, reviews:290,  amenities:["Lidder River","Bonfire","Trek Access","Meals"],featured:false },
+    { name:"Kashmiri Walnut Homestay",     type:"Homestay",   tier:"homestay",   stars:0, area:"Srinagar City",price:1300,  rating:4.7, reviews:340,  amenities:["Home Meals","Wazwan Cuisine","WiFi","Garden"], featured:false },
+    { name:"Dal Lake Heritage Villa",      type:"Villa",      tier:"villa",      stars:0, area:"Dal Lake",     price:11000, rating:4.8, reviews:130,  amenities:["Private Shikara","4BHK","Dal View","Chef"],   featured:false },
+    { name:"Pahalgam Valley Homestay",     type:"Homestay",   tier:"homestay",   stars:0, area:"Pahalgam",     price:1100,  rating:4.5, reviews:210,  amenities:["Mountain View","Home Meals","WiFi","Guide"],  featured:false },
+  ],
+
+  uttarakhand: [
+    { name:"Zostel Rishikesh",             type:"Hostel",     tier:"hostel",     stars:0, area:"Rishikesh",    price:580,   rating:4.6, reviews:1900, amenities:["WiFi","Ganga View","Yoga Deck"],            featured:false },
+    { name:"Backpacker Rishikesh Camp",    type:"Camping",    tier:"camping",    stars:0, area:"Rishikesh",    price:750,   rating:4.4, reviews:820,  amenities:["Riverside","Bonfire","Yoga","Rafting"],     featured:false },
+    { name:"Hotel Ganga Kinare",           type:"3★ Hotel",   tier:"hotel3",     stars:3, area:"Rishikesh",    price:3800,  rating:4.3, reviews:680,  amenities:["Ganga View","WiFi","Restaurant","Yoga"],   featured:false },
+    { name:"Ananda in the Himalayas",      type:"5★ Resort",  tier:"hotel5",     stars:5, area:"Rishikesh",    price:32000, rating:4.9, reviews:980,  amenities:["Spa","Yoga","Fine Dining","Valley View"],   featured:true  },
+    { name:"Ganga Beach Resort",           type:"4★ Hotel",   tier:"hotel4",     stars:4, area:"Haridwar",     price:5500,  rating:4.3, reviews:560,  amenities:["Ganga View","Pool","WiFi","Breakfast"],     featured:false },
+    { name:"Hotel Haridwar Inn",           type:"2★ Hotel",   tier:"hotel2",     stars:2, area:"Haridwar",     price:1400,  rating:3.8, reviews:390,  amenities:["WiFi","Hot Water","AC","TV"],               featured:false },
+    { name:"Nainital Retreat",             type:"3★ Hotel",   tier:"hotel3",     stars:3, area:"Nainital",     price:3200,  rating:4.2, reviews:490,  amenities:["Lake View","WiFi","Breakfast","Parking"],   featured:false },
+    { name:"The Naini Retreat",            type:"5★ Hotel",   tier:"hotel5",     stars:5, area:"Nainital",     price:18000, rating:4.8, reviews:860,  amenities:["Lake View","Spa","Pool","Fine Dining"],     featured:true  },
+    { name:"Mussoorie Clouds End Villa",   type:"Villa",      tier:"villa",      stars:0, area:"Mussoorie",    price:8500,  rating:4.7, reviews:160,  amenities:["Forest View","3BHK","Private Garden"],      featured:false },
+    { name:"The Savoy Mussoorie",          type:"5★ Heritage",tier:"hotel5",     stars:5, area:"Mussoorie",    price:22000, rating:4.8, reviews:1100, amenities:["Heritage","Spa","Pool","Fine Dining"],      featured:false },
+    { name:"Auli Ski Lodge",               type:"Lodge",      tier:"lodge",      stars:0, area:"Auli",         price:2200,  rating:4.5, reviews:340,  amenities:["Ski Access","Mountain View","Meals"],       featured:false },
+    { name:"Jim Corbett Jungle Camp",      type:"Camping",    tier:"camping",    stars:0, area:"Jim Corbett",  price:1800,  rating:4.6, reviews:510,  amenities:["Safari","Bonfire","Forest View","Meals"],   featured:false },
+    { name:"Corbett Riverside Resort",     type:"4★ Resort",  tier:"hotel4",     stars:4, area:"Jim Corbett",  price:7500,  rating:4.5, reviews:620,  amenities:["River View","Pool","Safari","WiFi"],        featured:false },
+    { name:"Rishikesh Ashram Homestay",    type:"Homestay",   tier:"homestay",   stars:0, area:"Rishikesh",    price:900,   rating:4.7, reviews:450,  amenities:["Yoga","Ganga View","Home Meals","WiFi"],    featured:false },
+    { name:"Haridwar Pilgrim Guesthouse",  type:"Guesthouse", tier:"guesthouse", stars:0, area:"Haridwar",     price:850,   rating:4.2, reviews:320,  amenities:["Temple Nearby","WiFi","Hot Water"],         featured:false },
+    { name:"Chopta Forest Tent",           type:"Camping",    tier:"camping",    stars:0, area:"Auli",         price:950,   rating:4.5, reviews:270,  amenities:["Forest","Trek to Tungnath","Bonfire"],      featured:false },
+  ],
+
+  rajasthan: [
+    { name:"Zostel Jaipur",               type:"Hostel",     tier:"hostel",     stars:0, area:"Jaipur",       price:450,   rating:4.3, reviews:1100, amenities:["WiFi","Lockers","Common Kitchen"],          featured:false },
+    { name:"Moustache Hostel Jaipur",     type:"Hostel",     tier:"hostel",     stars:0, area:"Jaipur",       price:520,   rating:4.5, reviews:1600, amenities:["WiFi","Rooftop","Common Area"],             featured:false },
+    { name:"Pearl Palace Heritage",       type:"Guesthouse", tier:"guesthouse", stars:0, area:"Jaipur",       price:1500,  rating:4.7, reviews:760,  amenities:["Rooftop","WiFi","Home Meals"],              featured:false },
+    { name:"Killa Bhawan Jaisalmer",      type:"Lodge",      tier:"lodge",      stars:0, area:"Jaisalmer",    price:2800,  rating:4.6, reviews:520,  amenities:["Fort View","Rooftop","Desert Safari"],      featured:false },
+    { name:"Hotel Arya Niwas",            type:"2★ Hotel",   tier:"hotel2",     stars:2, area:"Jaipur",       price:1800,  rating:3.9, reviews:430,  amenities:["WiFi","Courtyard","Travel Desk"],           featured:false },
+    { name:"Samode Haveli",               type:"3★ Heritage",tier:"hotel3",     stars:3, area:"Jaipur",       price:5500,  rating:4.6, reviews:620,  amenities:["Heritage","Courtyard","Pool"],              featured:false },
+    { name:"Taj Jai Mahal Palace",        type:"5★ Palace",  tier:"hotel5",     stars:5, area:"Jaipur",       price:20000, rating:4.8, reviews:1400, amenities:["Pool","Spa","Fine Dining","WiFi","Garden"], featured:false },
+    { name:"Rambagh Palace",              type:"7★ Palace",  tier:"hotel7",     stars:7, area:"Jaipur",       price:42000, rating:4.9, reviews:2200, amenities:["Palace","Spa","Fine Dining","Pool","Polo"],  featured:true  },
+    { name:"Umaid Bhawan Palace",         type:"7★ Palace",  tier:"hotel7",     stars:7, area:"Jodhpur",      price:65000, rating:4.95,reviews:1800, amenities:["Royal Suite","Butler","Spa","Pool"],         featured:true  },
+    { name:"Taj Lake Palace Udaipur",     type:"5★ Palace",  tier:"hotel5",     stars:5, area:"Udaipur",      price:38000, rating:4.9, reviews:2100, amenities:["Lake Palace","Spa","Fine Dining","Pool"],    featured:true  },
+    { name:"Desert Camp Jaisalmer",       type:"Camping",    tier:"camping",    stars:0, area:"Jaisalmer",    price:2500,  rating:4.7, reviews:980,  amenities:["Desert Safari","Camel Ride","Folk Music"],   featured:false },
+    { name:"Pushkar Dharamshala",         type:"Guesthouse", tier:"guesthouse", stars:0, area:"Pushkar",      price:700,   rating:4.2, reviews:390,  amenities:["Lake View","WiFi","Rooftop"],               featured:false },
+    { name:"Haveli Inn Pal Jodhpur",      type:"Villa",      tier:"villa",      stars:0, area:"Jodhpur",      price:9000,  rating:4.7, reviews:180,  amenities:["Blue City View","Heritage","4BHK"],          featured:false },
+    { name:"Ranthambore Jungle Camp",     type:"Camping",    tier:"camping",    stars:0, area:"Ranthambore",  price:3500,  rating:4.6, reviews:420,  amenities:["Tiger Safari","Bonfire","Forest Meals"],     featured:false },
+    { name:"RAAS Jodhpur",                type:"4★ Hotel",   tier:"hotel4",     stars:4, area:"Jodhpur",      price:12000, rating:4.7, reviews:890,  amenities:["Fort View","Pool","Spa","WiFi"],             featured:false },
+  ],
+
+  kerala: [
+    { name:"Zostel Alleppey",             type:"Hostel",     tier:"hostel",     stars:0, area:"Alleppey",     price:550,   rating:4.5, reviews:1200, amenities:["WiFi","Backwater View","Common Area"],      featured:false },
+    { name:"Lake Palace Houseboat",       type:"Houseboat",  tier:"lodge",      stars:0, area:"Alleppey",     price:5500,  rating:4.7, reviews:980,  amenities:["Backwater","Kerala Meals","AC","Cruise"],   featured:true  },
+    { name:"Alleppey Dream Houseboat",    type:"Houseboat",  tier:"lodge",      stars:0, area:"Alleppey",     price:3800,  rating:4.5, reviews:760,  amenities:["Backwater","Meals","AC","Fishing"],         featured:false },
+    { name:"Tea Garden Bungalow",         type:"Guesthouse", tier:"guesthouse", stars:0, area:"Munnar",       price:1800,  rating:4.6, reviews:420,  amenities:["Tea Estate View","WiFi","Breakfast"],        featured:false },
+    { name:"Spice Village Thekkady",      type:"Lodge",      tier:"lodge",      stars:0, area:"Thekkady",     price:4500,  rating:4.7, reviews:580,  amenities:["Spice Garden","WiFi","Restaurant"],         featured:false },
+    { name:"Hotel The Munnar Castle",     type:"3★ Hotel",   tier:"hotel3",     stars:3, area:"Munnar",       price:3200,  rating:4.2, reviews:490,  amenities:["Valley View","WiFi","Breakfast"],           featured:false },
+    { name:"Taj Malabar Resort Kochi",    type:"5★ Hotel",   tier:"hotel5",     stars:5, area:"Kochi",        price:18000, rating:4.8, reviews:1400, amenities:["Backwater","Pool","Spa","Fine Dining"],     featured:true  },
+    { name:"Leela Kovalam Beach Resort",  type:"5★ Resort",  tier:"hotel5",     stars:5, area:"Kovalam",      price:22000, rating:4.8, reviews:1200, amenities:["Private Beach","Pool","Spa","Fine Dining"], featured:false },
+    { name:"Somatheeram Ayurveda Resort", type:"4★ Resort",  tier:"hotel4",     stars:4, area:"Kovalam",      price:8500,  rating:4.6, reviews:760,  amenities:["Ayurveda","Yoga","Beach","Meals"],           featured:false },
+    { name:"Wayanad Treehouse Stay",      type:"Lodge",      tier:"lodge",      stars:0, area:"Wayanad",      price:3200,  rating:4.7, reviews:380,  amenities:["Forest View","Treehouse","Meals"],          featured:false },
+    { name:"Coconut Creek Villa Alleppey",type:"Villa",       tier:"villa",     stars:0, area:"Alleppey",     price:9000,  rating:4.8, reviews:210,  amenities:["Backwater View","Private Pool","Chef"],      featured:false },
+    { name:"Kerala Backwater Homestay",   type:"Homestay",   tier:"homestay",   stars:0, area:"Alleppey",     price:1200,  rating:4.7, reviews:540,  amenities:["Home Meals","Canoe","WiFi","Garden"],       featured:false },
+    { name:"Munnar Forest Camping",       type:"Camping",    tier:"camping",    stars:0, area:"Munnar",       price:900,   rating:4.4, reviews:310,  amenities:["Tea Estate Trek","Bonfire","Meals"],        featured:false },
+    { name:"Fort Kochi Heritage Inn",     type:"Guesthouse", tier:"guesthouse", stars:0, area:"Kochi",        price:1400,  rating:4.5, reviews:620,  amenities:["Colonial Building","WiFi","Breakfast"],     featured:false },
+    { name:"Zuri Kumarakom Resort",       type:"5★ Resort",  tier:"hotel5",     stars:5, area:"Alleppey",     price:26000, rating:4.8, reviews:890,  amenities:["Backwater","Pool","Spa","Private Dock"],    featured:false },
+  ],
+
+  himachal: [
+    { name:"Zostel Manali",               type:"Hostel",     tier:"hostel",     stars:0, area:"Manali",       price:620,   rating:4.5, reviews:1840, amenities:["WiFi","Common Kitchen","Lockers"],          featured:false },
+    { name:"Kasol Backpackers",           type:"Hostel",     tier:"hostel",     stars:0, area:"Kasol",        price:550,   rating:4.3, reviews:980,  amenities:["WiFi","Riverside","Bonfire"],               featured:false },
+    { name:"Solang Valley Snow Camp",     type:"Camping",    tier:"camping",    stars:0, area:"Manali",       price:850,   rating:4.4, reviews:540,  amenities:["Snow Views","Bonfire","Meals","Ski Access"], featured:false },
+    { name:"Old Manali Guesthouse",       type:"Guesthouse", tier:"guesthouse", stars:0, area:"Manali",       price:900,   rating:4.1, reviews:320,  amenities:["Rooftop Café","WiFi","River View"],         featured:false },
+    { name:"Apple Country Resort Manali", type:"3★ Hotel",   tier:"hotel3",     stars:3, area:"Manali",       price:2800,  rating:4.2, reviews:520,  amenities:["WiFi","Breakfast","Mountain View"],         featured:false },
+    { name:"Hotel Combermere Shimla",     type:"3★ Hotel",   tier:"hotel3",     stars:3, area:"Shimla",       price:3200,  rating:4.1, reviews:490,  amenities:["WiFi","Valley View","Breakfast"],           featured:false },
+    { name:"Oberoi Cecil Shimla",         type:"5★ Heritage",tier:"hotel5",     stars:5, area:"Shimla",       price:22000, rating:4.8, reviews:1100, amenities:["Heritage","Spa","Pool","Fine Dining"],      featured:true  },
+    { name:"Wildflower Hall Shimla",      type:"5★ Resort",  tier:"hotel5",     stars:5, area:"Shimla",       price:28000, rating:4.9, reviews:1400, amenities:["Spa","Infinity Pool","Fine Dining","Views"], featured:true  },
+    { name:"The Himalayan Manali",        type:"4★ Hotel",   tier:"hotel4",     stars:4, area:"Manali",       price:6200,  rating:4.4, reviews:670,  amenities:["WiFi","Pool","Breakfast","Bar"],             featured:false },
+    { name:"Spiti Valley Homestay",       type:"Homestay",   tier:"homestay",   stars:0, area:"Spiti",        price:1100,  rating:4.8, reviews:280,  amenities:["Home Meals","Monastery View","WiFi"],       featured:false },
+    { name:"Dharamshala Trek House",      type:"Guesthouse", tier:"guesthouse", stars:0, area:"Dharamshala",  price:1000,  rating:4.4, reviews:410,  amenities:["Mountain View","WiFi","Yoga"],              featured:false },
+    { name:"Dalhousie Heritage Villa",    type:"Villa",      tier:"villa",      stars:0, area:"Dalhousie",    price:7000,  rating:4.6, reviews:130,  amenities:["Valley View","3BHK","Garden"],              featured:false },
+    { name:"Span Resort & Spa",           type:"5★ Resort",  tier:"hotel5",     stars:5, area:"Manali",       price:12500, rating:4.7, reviews:860,  amenities:["Spa","Pool","Fine Dining","WiFi"],           featured:false },
+    { name:"Kasol River Camp",            type:"Camping",    tier:"camping",    stars:0, area:"Kasol",        price:800,   rating:4.5, reviews:620,  amenities:["Riverside","Bonfire","Trek Access","Meals"], featured:false },
+    { name:"Mashobra Treehouse Lodge",    type:"Lodge",      tier:"lodge",      stars:0, area:"Shimla",       price:3500,  rating:4.7, reviews:220,  amenities:["Treehouse","Forest View","Meals"],          featured:false },
+  ],
+
+  goa: [
+    { name:"Jungle by Stunn Hostel",      type:"Hostel",     tier:"hostel",     stars:0, area:"North Goa",    price:750,   rating:4.6, reviews:2100, amenities:["WiFi","Pool","Bar","Chill Vibe"],           featured:false },
+    { name:"Papaya's Hostel Calangute",   type:"Hostel",     tier:"hostel",     stars:0, area:"Calangute",    price:680,   rating:4.4, reviews:1450, amenities:["WiFi","Beach Nearby","Common Kitchen"],     featured:false },
+    { name:"Palolem Beach Hut",           type:"Beach Hut",  tier:"lodge",      stars:0, area:"Palolem",      price:1800,  rating:4.1, reviews:560,  amenities:["Beach Access","Fan","Hammock","Sunrise"],   featured:false },
+    { name:"Sea Shell Guesthouse",        type:"Guesthouse", tier:"guesthouse", stars:0, area:"Calangute",    price:1200,  rating:4.0, reviews:340,  amenities:["WiFi","AC","Near Beach"],                  featured:false },
+    { name:"Hotel Golden Goa Panaji",     type:"2★ Hotel",   tier:"hotel2",     stars:2, area:"Panaji",       price:1900,  rating:3.9, reviews:380,  amenities:["WiFi","AC","Restaurant"],                  featured:false },
+    { name:"Aloft North Goa Anjuna",      type:"4★ Hotel",   tier:"hotel4",     stars:4, area:"Anjuna",       price:5500,  rating:4.3, reviews:720,  amenities:["WiFi","Pool","Breakfast","Bar"],            featured:false },
+    { name:"Hyatt Centric Candolim",      type:"4★ Hotel",   tier:"hotel4",     stars:4, area:"North Goa",    price:7200,  rating:4.5, reviews:890,  amenities:["Pool","Spa","Beach Access","WiFi"],         featured:false },
+    { name:"Taj Holiday Village Goa",     type:"5★ Resort",  tier:"hotel5",     stars:5, area:"North Goa",    price:18000, rating:4.8, reviews:1200, amenities:["Beach","Spa","Pool","Fine Dining"],         featured:true  },
+    { name:"W Goa Vagator",               type:"5★ Resort",  tier:"hotel5",     stars:5, area:"North Goa",    price:22000, rating:4.7, reviews:1050, amenities:["Beachfront","Infinity Pool","Spa","DJ"],    featured:false },
+    { name:"The Leela Goa",               type:"7★ Hotel",   tier:"hotel7",     stars:7, area:"South Goa",    price:35000, rating:4.9, reviews:980,  amenities:["Private Beach","Butler","Spa","Pool"],      featured:true  },
+    { name:"Casa Anjuna Villa",           type:"Villa",      tier:"villa",      stars:0, area:"Anjuna",       price:9500,  rating:4.7, reviews:180,  amenities:["Private Pool","3BHK","Chef"],               featured:false },
+    { name:"Palolem Clifftop Villa",      type:"Villa",      tier:"villa",      stars:0, area:"Palolem",      price:12000, rating:4.8, reviews:120,  amenities:["Ocean View","4BHK","Private Pool","Chef"],  featured:false },
+    { name:"Goa Wildernest Camping",      type:"Camping",    tier:"camping",    stars:0, area:"North Goa",    price:900,   rating:4.2, reviews:310,  amenities:["Jungle Trek","Bonfire","Meals"],            featured:false },
+    { name:"South Goa Beach Homestay",    type:"Homestay",   tier:"homestay",   stars:0, area:"South Goa",    price:1300,  rating:4.5, reviews:260,  amenities:["Beach Walk","Home Meals","WiFi"],           featured:false },
+    { name:"Dudhsagar Nature Camp",       type:"Camping",    tier:"camping",    stars:0, area:"South Goa",    price:1100,  rating:4.4, reviews:380,  amenities:["Waterfall View","Jeep Safari","Meals"],    featured:false },
+  ],
+
+  sikkim: [
+    { name:"Zostel Gangtok",              type:"Hostel",     tier:"hostel",     stars:0, area:"Gangtok",      price:590,   rating:4.5, reviews:870,  amenities:["WiFi","Mountain View","Common Kitchen"],    featured:false },
+    { name:"Backpackers Sikkim",          type:"Hostel",     tier:"hostel",     stars:0, area:"Gangtok",      price:520,   rating:4.3, reviews:640,  amenities:["WiFi","Lockers","Common Lounge"],           featured:false },
+    { name:"MG Marg Guesthouse",          type:"Guesthouse", tier:"guesthouse", stars:0, area:"Gangtok",      price:1000,  rating:4.2, reviews:390,  amenities:["City View","WiFi","Hot Water"],             featured:false },
+    { name:"Pelling Monastery View Inn",  type:"Guesthouse", tier:"guesthouse", stars:0, area:"Pelling",      price:1200,  rating:4.5, reviews:330,  amenities:["Kangchenjunga View","WiFi","Breakfast"],    featured:false },
+    { name:"Hotel Tibet Gangtok",         type:"3★ Hotel",   tier:"hotel3",     stars:3, area:"Gangtok",      price:3200,  rating:4.1, reviews:480,  amenities:["WiFi","Restaurant","Mountain View"],        featured:false },
+    { name:"Elgin Mount Pandim Pelling",  type:"4★ Hotel",   tier:"hotel4",     stars:4, area:"Pelling",      price:7500,  rating:4.6, reviews:420,  amenities:["Peak View","Spa","WiFi","Breakfast"],       featured:false },
+    { name:"Mayfair Spa Resort Gangtok",  type:"5★ Resort",  tier:"hotel5",     stars:5, area:"Gangtok",      price:16000, rating:4.7, reviews:760,  amenities:["Spa","Pool","Fine Dining","WiFi"],          featured:true  },
+    { name:"Nathula Glacier Camp",        type:"Camping",    tier:"camping",    stars:0, area:"Gangtok",      price:1100,  rating:4.5, reviews:310,  amenities:["Pass Access","Bonfire","Meals"],            featured:false },
+    { name:"Ravangla Monastery Homestay", type:"Homestay",   tier:"homestay",   stars:0, area:"Ravangla",     price:950,   rating:4.7, reviews:220,  amenities:["Monastery View","Home Meals","WiFi"],       featured:false },
+    { name:"Yuksom Forest Lodge",         type:"Lodge",      tier:"lodge",      stars:0, area:"Yuksom",       price:1600,  rating:4.5, reviews:180,  amenities:["Trek Base","Forest View","Meals"],          featured:false },
+    { name:"Lachung Alpine Guesthouse",   type:"Guesthouse", tier:"guesthouse", stars:0, area:"Lachung",      price:1100,  rating:4.4, reviews:260,  amenities:["Snow View","Home Meals","WiFi"],            featured:false },
+    { name:"Kangchenjunga Villa Pelling",  type:"Villa",     tier:"villa",      stars:0, area:"Pelling",      price:8500,  rating:4.7, reviews:110,  amenities:["Peak View","3BHK","Private Garden"],        featured:false },
+    { name:"Namchi Hilltop Hotel",        type:"3★ Hotel",   tier:"hotel3",     stars:3, area:"Namchi",       price:2600,  rating:4.0, reviews:290,  amenities:["Hilltop View","WiFi","Restaurant"],         featured:false },
+    { name:"Tsomgo Lake Camp",            type:"Camping",    tier:"camping",    stars:0, area:"Gangtok",      price:1300,  rating:4.6, reviews:380,  amenities:["Lake View","Bonfire","Yak Ride","Meals"],   featured:false },
+  ],
+
+  meghalaya: [
+    { name:"Zostel Shillong",             type:"Hostel",     tier:"hostel",     stars:0, area:"Shillong",     price:560,   rating:4.5, reviews:920,  amenities:["WiFi","Common Kitchen","Chill Vibe"],       featured:false },
+    { name:"Backpackers Cherrapunji",     type:"Hostel",     tier:"hostel",     stars:0, area:"Cherrapunji",  price:520,   rating:4.3, reviews:680,  amenities:["WiFi","Waterfall View","Common Area"],      featured:false },
+    { name:"Cloud 9 Guesthouse Shillong", type:"Guesthouse", tier:"guesthouse", stars:0, area:"Shillong",     price:1000,  rating:4.4, reviews:410,  amenities:["Pine View","WiFi","Breakfast"],             featured:false },
+    { name:"Polo Towers Shillong",        type:"4★ Hotel",   tier:"hotel4",     stars:4, area:"Shillong",     price:6000,  rating:4.4, reviews:720,  amenities:["Pool","WiFi","Restaurant","Gym"],           featured:false },
+    { name:"Cherrapunji Holiday Resort",  type:"3★ Hotel",   tier:"hotel3",     stars:3, area:"Cherrapunji",  price:3500,  rating:4.2, reviews:490,  amenities:["Valley View","WiFi","Meals","Falls Access"], featured:false },
+    { name:"Radisson Blu Shillong",       type:"5★ Hotel",   tier:"hotel5",     stars:5, area:"Shillong",     price:14000, rating:4.7, reviews:880,  amenities:["Pool","Spa","Fine Dining","WiFi"],          featured:true  },
+    { name:"Dawki Riverside Hut",         type:"Lodge",      tier:"lodge",      stars:0, area:"Dawki",        price:1200,  rating:4.6, reviews:340,  amenities:["Crystal River View","Kayaking","Meals"],    featured:false },
+    { name:"Living Root Bridge Camp",     type:"Camping",    tier:"camping",    stars:0, area:"Cherrapunji",  price:1000,  rating:4.7, reviews:430,  amenities:["Jungle Trek","Root Bridge Access","Meals"], featured:false },
+    { name:"Mawlynnong Village Homestay", type:"Homestay",   tier:"homestay",   stars:0, area:"Mawlynnong",   price:1100,  rating:4.8, reviews:290,  amenities:["Asia's Cleanest Village","Home Meals","WiFi"],featured:true },
+    { name:"Shillong Pine Forest Villa",  type:"Villa",      tier:"villa",      stars:0, area:"Shillong",     price:7500,  rating:4.6, reviews:120,  amenities:["Pine Forest","3BHK","Garden"],              featured:false },
+    { name:"Jowai Eco Lodge",             type:"Lodge",      tier:"lodge",      stars:0, area:"Jowai",        price:1400,  rating:4.4, reviews:190,  amenities:["River View","Eco Stay","Meals"],            featured:false },
+    { name:"Tura Forest Camp",            type:"Camping",    tier:"camping",    stars:0, area:"Tura",         price:850,   rating:4.3, reviews:210,  amenities:["Forest Trek","Bonfire","Meals"],            featured:false },
+    { name:"Laitlum Canyon Guesthouse",   type:"Guesthouse", tier:"guesthouse", stars:0, area:"Shillong",     price:900,   rating:4.5, reviews:360,  amenities:["Canyon View","WiFi","Breakfast"],           featured:false },
+    { name:"Sohra Highlands Hotel",       type:"3★ Hotel",   tier:"hotel3",     stars:3, area:"Cherrapunji",  price:2800,  rating:4.0, reviews:320,  amenities:["WiFi","Restaurant","Mountain View"],        featured:false },
+  ],
+
+  ladakh: [
+    { name:"Zostel Leh",                  type:"Hostel",     tier:"hostel",     stars:0, area:"Leh",          price:640,   rating:4.6, reviews:1600, amenities:["WiFi","Mountain View","Common Kitchen"],    featured:false },
+    { name:"Pangong Tent Camp",           type:"Camping",    tier:"camping",    stars:0, area:"Pangong",      price:3200,  rating:4.8, reviews:1100, amenities:["Lake View","Bonfire","Meals","Stargazing"], featured:true  },
+    { name:"Nubra Valley Desert Camp",    type:"Camping",    tier:"camping",    stars:0, area:"Nubra Valley", price:2800,  rating:4.7, reviews:820,  amenities:["Dunes","Camel Ride","Bonfire","Meals"],     featured:false },
+    { name:"Leh Palace View Guesthouse",  type:"Guesthouse", tier:"guesthouse", stars:0, area:"Leh",          price:1100,  rating:4.3, reviews:490,  amenities:["Palace View","WiFi","Home Meals"],          featured:false },
+    { name:"Hotel Ladakh Greens",         type:"2★ Hotel",   tier:"hotel2",     stars:2, area:"Leh",          price:1600,  rating:3.9, reviews:360,  amenities:["WiFi","Hot Water","Mountain View"],         featured:false },
+    { name:"Nimmu House Lodge",           type:"Lodge",      tier:"lodge",      stars:0, area:"Leh",          price:2500,  rating:4.6, reviews:320,  amenities:["Indus View","Orchard","Home Meals"],        featured:false },
+    { name:"Hotel The Grand Dragon",      type:"4★ Hotel",   tier:"hotel4",     stars:4, area:"Leh",          price:7500,  rating:4.5, reviews:740,  amenities:["Pool","Spa","Restaurant","Mountain View"],  featured:false },
+    { name:"Chamba Camp Diskit",          type:"Camping",    tier:"camping",    stars:0, area:"Diskit",       price:4500,  rating:4.7, reviews:410,  amenities:["Nubra River","Luxury Tents","Bonfire"],     featured:false },
+    { name:"Tso Moriri Eco Camp",         type:"Camping",    tier:"camping",    stars:0, area:"Tso Moriri",   price:3800,  rating:4.8, reviews:290,  amenities:["Lake View","Wildlife","Stargazing","Meals"],featured:false },
+    { name:"Ladakhi Homestay Leh",        type:"Homestay",   tier:"homestay",   stars:0, area:"Leh",          price:1200,  rating:4.7, reviews:380,  amenities:["Home Meals","Local Culture","WiFi"],        featured:false },
+    { name:"Diskit Village Homestay",     type:"Homestay",   tier:"homestay",   stars:0, area:"Diskit",       price:1000,  rating:4.6, reviews:220,  amenities:["Monastery View","Home Meals","Trekking"],   featured:false },
+    { name:"Apricot Tree Hotel",          type:"3★ Hotel",   tier:"hotel3",     stars:3, area:"Leh",          price:3500,  rating:4.3, reviews:560,  amenities:["Garden","WiFi","Restaurant","Mountain View"],featured:false },
+    { name:"Kargil River View Lodge",     type:"Lodge",      tier:"lodge",      stars:0, area:"Kargil",       price:1800,  rating:4.2, reviews:180,  amenities:["Suru River View","WiFi","Meals"],           featured:false },
+    { name:"Pangong Luxury Glamping",     type:"Villa",      tier:"villa",      stars:0, area:"Pangong",      price:9500,  rating:4.8, reviews:150,  amenities:["Lake View","Luxury Tent","Chef","Bonfire"], featured:true  },
+    { name:"Leh Luxury Hotel Singge",     type:"4★ Hotel",   tier:"hotel4",     stars:4, area:"Leh",          price:6000,  rating:4.4, reviews:630,  amenities:["Rooftop","WiFi","Spa","Restaurant"],        featured:false },
+  ]
+};
+
+// ═══════════════════════════════════════════
+// TYPE ICONS
+// ═══════════════════════════════════════════
+const typeIcons = {
+  lodge:"🏕", hostel:"🛏", guesthouse:"🏠", hotel2:"🏨",
+  hotel3:"🏨", hotel4:"🏩", hotel5:"⭐", hotel7:"👑",
+  resort:"🌴", villa:"🏡", homestay:"🏘", camping:"⛺"
+};
+
+// ═══════════════════════════════════════════
+// INIT — read destination from URL param
+// ═══════════════════════════════════════════
+const params = new URLSearchParams(window.location.search);
+
+function normalizeDestinationKey(value) {
+  const cleaned = (value || "").toLowerCase().trim().replace(/\s+/g, " ");
+  const destinationMap = {
+    punjab:"punjab",
+    kashmir:"kashmir",
+    uttarakhand:"uttarakhand",
+    rajasthan:"rajasthan",
+    kerala:"kerala",
+    himachal:"himachal",
+    "himachal pradesh":"himachal",
+    goa:"goa",
+    sikkim:"sikkim",
+    meghalaya:"meghalaya",
+    ladakh:"ladakh"
+  };
+  return destinationMap[cleaned] || "kashmir";
+}
+
+const destination = normalizeDestinationKey(
+  params.get("destination")
+  || params.get("dest")
+  || "{{ destination }}"
+  || localStorage.getItem("bookingDestination")
+  || "kashmir"
+);
+
+localStorage.setItem("bookingDestination", destination);
+
+// Display name map
+const displayNames = {
+  punjab:"Punjab", kashmir:"Kashmir", uttarakhand:"Uttarakhand",
+  rajasthan:"Rajasthan", kerala:"Kerala", himachal:"Himachal Pradesh",
+  goa:"Goa", sikkim:"Sikkim", meghalaya:"Meghalaya", ladakh:"Ladakh"
+};
+const destLabel = displayNames[destination] || destination.charAt(0).toUpperCase() + destination.slice(1);
+
+document.getElementById("destDisplay").textContent   = destLabel;
+document.getElementById("sideDestination").textContent = destLabel;
+document.getElementById("backLink").href = "/budget";
+document.title = `Stay in ${destLabel} – Happy Routes`;
+
+// Dates
+const today    = new Date();
+const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
+const dayAfter = new Date(today); dayAfter.setDate(today.getDate() + 3);
+document.getElementById("checkinDate").value  = tomorrow.toISOString().split("T")[0];
+document.getElementById("checkoutDate").value = dayAfter.toISOString().split("T")[0];
+
+// Area chips
+const areas = areasDB[destination] || ["City Centre","Old Town","Near Station","Outskirts","Airport Area"];
+const chipsContainer = document.getElementById("areaChips");
+areas.forEach(area => {
+  const chip = document.createElement("div");
+  chip.className = "area-chip";
+  chip.dataset.area = area;
+  chip.textContent = area;
+  chip.onclick = function() { selectArea(this); };
+  chipsContainer.appendChild(chip);
+});
+
+let selectedArea = "all";
+let allStays     = staysDB[destination] || [];
+let currentRendered = [];
+
+// ═══════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════
+function getNights() {
+  const ci = document.getElementById("checkinDate").value;
+  const co = document.getElementById("checkoutDate").value;
+  if (ci && co) {
+    const diff = Math.round((new Date(co) - new Date(ci)) / 86400000);
+    return diff > 0 ? diff : 2;
+  }
+  return 2;
+}
+
+function updateNightsDisplay() {
+  const n = getNights();
+  const ci = document.getElementById("checkinDate").value;
+  const co = document.getElementById("checkoutDate").value;
+  document.getElementById("nightsBadge").textContent = `🌙 ${n} night${n > 1 ? 's' : ''}`;
+  document.getElementById("sideNights").textContent  = `${n} night${n > 1 ? 's' : ''}`;
+  if (ci) document.getElementById("sideCheckin").textContent  = fmtDate(ci);
+  if (co) document.getElementById("sideCheckout").textContent = fmtDate(co);
+  return n;
+}
+
+function fmtDate(d) {
+  return new Date(d).toLocaleDateString('en-IN', { day:'numeric', month:'short' });
+}
+
+function renderStars(count) {
+  if (!count) return "";
+  const s = count === 7 ? "💎" : "★";
+  return `<span class="stars">${s.repeat(count)}</span>`;
+}
+
+// ═══════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════
+function displayResults(data) {
+  const container = document.getElementById("resultsContainer");
+  currentRendered = data;
+  document.getElementById("resultsInfo").innerHTML = `<strong>${data.length}</strong> propert${data.length !== 1 ? 'ies' : 'y'}`;
+
+  if (data.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><p>No properties match your filters.</p><p style="margin-top:8px;font-size:0.82rem">Try removing a filter or switching area.</p></div>`;
+    return;
+  }
+
+  const nights = getNights();
+  container.innerHTML = data.map((s, i) => {
+    const base  = s.price * nights;
+    const tax   = Math.round(base * 0.12);
+    const total = base + tax;
+    const tags  = (s.amenities || []).map(a => `<span class="amenity-tag">${a}</span>`).join("");
+    return `
+    <div class="stay-card ${s.featured ? 'featured' : ''}" style="animation-delay:${i * 0.04}s">
+      ${s.featured ? '<div class="featured-ribbon">TOP PICK</div>' : ''}
+      <div class="stay-icon-col ${s.tier}">${typeIcons[s.tier] || '🏨'}</div>
+      <div class="stay-details">
+        <div class="stay-top-row">
+          <span class="stay-name">${s.name}</span>
+          <span class="stay-type-badge badge-${s.tier}">${s.type}</span>
+          ${renderStars(s.stars)}
+        </div>
+        <div class="stay-meta">
+          <div class="meta-item">📍 <span class="meta-bold">${s.area}</span></div>
+          <div class="meta-item">⭐ <span class="meta-bold">${s.rating}</span> <span style="color:var(--text-muted)">(${s.reviews.toLocaleString()} reviews)</span></div>
+        </div>
+        <div class="amenity-tags">${tags}</div>
+      </div>
+      <div class="stay-rating">
+        <div class="rating-score">${s.rating}</div>
+        <div class="rating-label">Rating</div>
+        <div class="rating-count">${s.reviews.toLocaleString()} reviews</div>
+      </div>
+      <div class="stay-action">
+        <div class="price-main">₹${s.price.toLocaleString('en-IN')}</div>
+        <div class="price-sub">per night</div>
+        <div class="price-total">₹${total.toLocaleString('en-IN')} total (${nights}n + tax)</div>
+        <button class="book-btn" data-idx="${i}">Book Now →</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  container.querySelectorAll(".book-btn").forEach(btn => {
+    btn.addEventListener("click", () => openModal(currentRendered[+btn.dataset.idx]));
+  });
+}
+
+// ═══════════════════════════════════════════
+// FILTERS
+// ═══════════════════════════════════════════
+function applyFilters() {
+  let filtered = [...allStays];
+
+  if (selectedArea !== "all") {
+    filtered = filtered.filter(s => s.area === selectedArea);
+  }
+
+  const types = [];
+  if (document.getElementById("f-lodge").checked)  types.push("lodge","camping");
+  if (document.getElementById("f-budget").checked) types.push("hostel","guesthouse","hotel2");
+  if (document.getElementById("f-mid").checked)    types.push("hotel3","hotel4");
+  if (document.getElementById("f-luxury").checked) types.push("hotel5","hotel7","resort");
+  if (document.getElementById("f-villa").checked)  types.push("villa","homestay");
+  if (types.length > 0) filtered = filtered.filter(s => types.includes(s.tier));
+
+  const pf = document.querySelector('input[name="pf"]:checked')?.value;
+  if (pf === "under1000")       filtered = filtered.filter(s => s.price < 1000);
+  else if (pf === "1000-3000")  filtered = filtered.filter(s => s.price >= 1000 && s.price < 3000);
+  else if (pf === "3000-8000")  filtered = filtered.filter(s => s.price >= 3000 && s.price < 8000);
+  else if (pf === "8000-25000") filtered = filtered.filter(s => s.price >= 8000 && s.price < 25000);
+  else if (pf === "above25000") filtered = filtered.filter(s => s.price >= 25000);
+
+  const sort = document.getElementById("sortStay").value;
+  if (sort === "low")    filtered.sort((a,b) => a.price - b.price);
+  else if (sort === "high")   filtered.sort((a,b) => b.price - a.price);
+  else if (sort === "rating") filtered.sort((a,b) => b.rating - a.rating);
+  else filtered.sort((a,b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || b.rating - a.rating);
+
+  displayResults(filtered);
+}
+
+function clearFilters() {
+  ["f-lodge","f-budget","f-mid","f-luxury","f-villa"].forEach(id => document.getElementById(id).checked = false);
+  document.querySelectorAll('input[name="pf"]').forEach(r => r.checked = false);
+  document.getElementById("sortStay").value = "";
+  document.querySelectorAll(".area-chip").forEach(c => c.classList.remove("selected"));
+  document.querySelector('[data-area="all"]').classList.add("selected");
+  selectedArea = "all";
+  document.getElementById("sideArea").textContent = "All Areas";
+  applyFilters();
+}
+
+function selectArea(el) {
+  document.querySelectorAll(".area-chip").forEach(c => c.classList.remove("selected"));
+  el.classList.add("selected");
+  selectedArea = el.dataset.area;
+  document.getElementById("sideArea").textContent = selectedArea === "all" ? "All Areas" : selectedArea;
+  applyFilters();
+}
+
+// ═══════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════
+function openModal(s) {
+  const nights = getNights();
+  const guests = parseInt(document.getElementById("guestCount").value) || 2;
+  const base   = s.price * nights;
+  const tax    = Math.round(base * 0.12);
+  const total  = base + tax;
+  const ci     = document.getElementById("checkinDate").value;
+  const co     = document.getElementById("checkoutDate").value;
+
+  document.getElementById("selectedStayCard").classList.add("visible");
+  document.getElementById("selStayName").textContent   = s.name;
+  document.getElementById("selStayRate").textContent   = `₹${s.price.toLocaleString('en-IN')}`;
+  document.getElementById("selStayNights").textContent = `${nights} night${nights > 1 ? 's' : ''}`;
+  document.getElementById("selStayGuests").textContent = `${guests} guest${guests > 1 ? 's' : ''}`;
+  document.getElementById("selStayTax").textContent    = `₹${tax.toLocaleString('en-IN')}`;
+  document.getElementById("selStayTotal").textContent  = `₹${total.toLocaleString('en-IN')}`;
+
+  document.getElementById("stayModalDetails").innerHTML = `
+    <b>Property</b>: ${s.name}<br>
+    <b>Type</b>: ${s.type}${s.stars > 0 ? ' (' + '★'.repeat(s.stars) + ')' : ''}<br>
+    <b>Area</b>: ${s.area}, ${destLabel}<br>
+    <b>Check-in</b>: ${ci ? fmtDate(ci) : '—'}<br>
+    <b>Check-out</b>: ${co ? fmtDate(co) : '—'}<br>
+    <b>Guests</b>: ${guests}<br>
+    <b>Duration</b>: ${nights} night${nights > 1 ? 's' : ''}<br>
+    <b>Rate</b>: ₹${s.price.toLocaleString('en-IN')}/night<br>
+    <b>Subtotal</b>: ₹${base.toLocaleString('en-IN')}<br>
+    <b>Taxes (12%)</b>: ₹${tax.toLocaleString('en-IN')}<br>
+    <b style="font-size:1rem">Total Payable</b>: <b style="color:var(--green);font-size:1.05rem">₹${total.toLocaleString('en-IN')}</b>
+  `;
+  activateStaySafetyMonitoring(s.name);
+  document.getElementById("stayModal").style.display = "flex";
+}
+
+function closeModal() { document.getElementById("stayModal").style.display = "none"; }
+document.getElementById("stayModal").addEventListener("click", function(e) { if (e.target === this) closeModal(); });
+
+function goToItinerary() {
+  const selectedName = document.getElementById("selStayName").textContent.trim();
+  const selectedRateText = document.getElementById("selStayRate").textContent.replace(/[^\d]/g, "");
+  const guests = parseInt(document.getElementById("guestCount").value) || 2;
+  const checkin = document.getElementById("checkinDate").value || "";
+  const checkout = document.getElementById("checkoutDate").value || "";
+  const area = selectedArea === "all" ? "" : selectedArea;
+  const params = new URLSearchParams({
+    dest: destination,
+    hotel: selectedName && selectedName !== "???" ? selectedName : "Your Selected Hotel",
+    type: "Stay",
+    area,
+    checkin,
+    checkout,
+    nights: String(getNights()),
+    guests: String(guests),
+    price: selectedRateText || "3000",
+    rating: "4.5"
+  });
+  window.location.href = `/itinerary?${params.toString()}`;
+}
+
+function goToGuideBooking() {
+  window.location.href = `/guide-booking?destination=${encodeURIComponent(destination)}`;
+}
+
+async function activateStaySafetyMonitoring(stayName) {
+  try {
+    await fetch("/api/safety-monitoring/activate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        stay_name: stayName,
+        destination: destination,
+      }),
+    });
+    window.dispatchEvent(new CustomEvent("happyRoutes:safety-monitoring-activated"));
+  } catch (error) {
+    console.error("Could not activate safety monitoring.", error);
+  }
+}
+
+// Date listeners
+document.getElementById("checkinDate").addEventListener("change", () => { updateNightsDisplay(); applyFilters(); });
+document.getElementById("checkoutDate").addEventListener("change", () => { updateNightsDisplay(); applyFilters(); });
+document.getElementById("guestCount").addEventListener("change", function() {
+  document.getElementById("sideGuests").textContent = `${this.value} guest${this.value > 1 ? 's' : ''}`;
+  applyFilters();
+});
+
+// BOOT
+updateNightsDisplay();
+applyFilters();
+</script>
+</body>
+</html>
+
+

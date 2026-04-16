@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Goa – Happy Routes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@300;400&display=swap" rel="stylesheet">
+  <base href="/static/">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --ocean:#00a8cc; --coral:#ff6b6b; --sun:#ffd93d; --sand:#fff4e6; --lime:#6bcb77; }
+    body {
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
+      background-image:url('/static/images/goa-bg.jpg');
+      background-size:cover; background-position:center; background-attachment:fixed;
+      font-family:'Nunito',sans-serif;
+    }
+    .overlay { position:fixed;inset:0;background:linear-gradient(160deg,rgba(0,80,120,0.55) 0%,rgba(0,120,160,0.25) 50%,rgba(200,60,20,0.2) 100%); }
+    .card {
+      position:relative;z-index:2;
+      background:rgba(255,255,255,0.18);
+      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      border:2px solid rgba(255,255,255,0.4); border-radius:24px;
+      padding:48px 46px 44px; width:min(480px,92vw); text-align:center;
+      box-shadow:0 8px 40px rgba(0,100,150,0.3),0 2px 8px rgba(255,107,107,0.2);
+      animation:rise 0.7s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes rise { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+    .back-link { position:absolute;top:18px;left:22px;color:var(--sand);font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;opacity:0.85;transition:opacity 0.2s; }
+    .back-link:hover{opacity:1;}
+    .wave { font-size:2rem; margin-bottom:10px; display:block; }
+    h1 {
+      font-family:'Pacifico',cursive; font-size:3.8rem; font-weight:400;
+      color:var(--sand); letter-spacing:1px; line-height:1;
+      text-shadow:2px 4px 12px rgba(0,80,120,0.5); margin-bottom:6px;
+    }
+    .tagline { font-size:0.78rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--sun); margin-bottom:36px; }
+    .dots { color:var(--coral); font-size:1.2rem; letter-spacing:6px; margin-bottom:28px; }
+    .places-label { font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--sand);margin-bottom:14px;opacity:0.9; }
+    .places-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:26px; }
+    .place-link {
+      display:block;padding:13px 14px;
+      background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);
+      border-radius:14px;color:var(--sand);text-decoration:none;
+      font-size:0.84rem;font-weight:300;
+      transition:background 0.2s,transform 0.2s;
+      animation:rise 0.7s cubic-bezier(.22,1,.36,1) both;
+    }
+    .place-link:nth-child(1){animation-delay:.1s} .place-link:nth-child(2){animation-delay:.15s}
+    .place-link:nth-child(3){animation-delay:.2s}  .place-link:nth-child(4){animation-delay:.25s}
+    .place-link:nth-child(5){animation-delay:.3s}  .place-link:nth-child(6){animation-delay:.35s}
+    .place-link .icon{font-size:1.1rem;display:block;margin-bottom:4px;}
+    .place-link:hover{background:rgba(255,255,255,0.28);transform:translateY(-3px);}
+    .budget-btn {
+      display:block;width:100%;margin-top:6px;padding:16px;
+      background:linear-gradient(135deg,var(--coral),var(--sun));
+      border:none;border-radius:14px;cursor:pointer;
+      font-family:'Nunito',sans-serif;font-size:0.85rem;font-weight:400;
+      letter-spacing:0.12em;text-transform:uppercase;color:#5a1a00;
+      text-decoration:none;
+      box-shadow:0 4px 20px rgba(255,107,107,0.4);
+      transition:transform 0.2s,box-shadow 0.2s;
+      animation:rise 0.7s 0.4s cubic-bezier(.22,1,.36,1) both;
+    }
+    .budget-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,107,107,0.5);}
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="card">
+    <a href="/" class="back-link">← All Destinations</a>
+    <span class="wave">🌊</span>
+    <h1>Goa</h1>
+    <p class="tagline">Sun · Sand · Vibes</p>
+    <div class="dots">● ● ●</div>
+    <p class="places-label">Must Visit Places</p>
+    <div class="places-grid">
+      <a href="/places-goa/baga-beach" class="place-link"><span class="icon">🏄</span>Baga Beach</a>
+      <a href="/places-goa/old-goa" class="place-link"><span class="icon">⛪</span>Old Goa</a>
+      <a href="/places-goa/palolem" class="place-link"><span class="icon">🌅</span>Palolem Beach</a>
+      <a href="/places-goa/anjuna" class="place-link"><span class="icon">🎵</span>Anjuna</a>
+      <a href="/places-goa/dudhsagar" class="place-link"><span class="icon">💧</span>Dudhsagar Falls</a>
+      <a href="/places-goa/chapora" class="place-link"><span class="icon">🏰</span>Chapora Fort</a>
+    </div>
+    <a href="/budget?place=goa" class="budget-btn">💰 Budget Buddy</a>
+  </div>
+</body>
+</html>

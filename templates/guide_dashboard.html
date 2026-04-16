@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guide Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin:0; font-family:'Manrope',sans-serif; background:linear-gradient(160deg, #eef5f0, #f6efe4 60%, #edf8f2); color:#173028; }
+    .shell { max-width:1220px; margin:0 auto; padding:28px; }
+    .hero { display:grid; grid-template-columns:1.1fr .9fr; gap:20px; margin-bottom:22px; }
+    .card { background:rgba(255,255,255,.8); border:1px solid rgba(23,48,40,.08); border-radius:28px; padding:24px; backdrop-filter:blur(16px); box-shadow:0 16px 48px rgba(23,48,40,.1); }
+    h1, h2 { font-family:'Playfair Display',serif; margin:0 0 10px; }
+    h1 { font-size:3rem; line-height:1; }
+    .muted { color:rgba(23,48,40,.68); line-height:1.7; }
+    .stats { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-top:18px; }
+    .stat { padding:18px; border-radius:22px; background:linear-gradient(135deg, rgba(14,122,95,.08), rgba(212,168,79,.12)); }
+    .stat strong { display:block; font-size:1.4rem; margin-bottom:4px; }
+    .requests { display:grid; gap:16px; }
+    .request-card { border-radius:26px; padding:22px; background:rgba(255,255,255,.88); border:1px solid rgba(23,48,40,.08); box-shadow:0 14px 40px rgba(23,48,40,.08); }
+    .request-head { display:flex; justify-content:space-between; gap:14px; align-items:flex-start; margin-bottom:14px; flex-wrap:wrap; }
+    .badge { display:inline-flex; align-items:center; border-radius:999px; padding:7px 12px; font-size:.8rem; font-weight:700; }
+    .pending { background:#fff3d6; color:#946200; }
+    .accepted { background:#e4f7ed; color:#116d4f; }
+    .grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin:14px 0; }
+    .box { padding:14px; border-radius:18px; background:rgba(14,122,95,.06); font-size:.9rem; line-height:1.5; color:rgba(23,48,40,.8); }
+    .box strong { display:block; color:#173028; margin-bottom:4px; }
+    .actions { display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; margin-top:16px; }
+    button, .link-btn { border:none; border-radius:16px; padding:12px 16px; font:inherit; font-weight:700; cursor:pointer; text-decoration:none; }
+    button { color:white; background:linear-gradient(135deg, #0e7a5f, #084f3e); }
+    .link-btn { color:#173028; background:rgba(255,255,255,.75); border:1px solid rgba(23,48,40,.1); }
+    .empty { text-align:center; padding:42px 24px; color:rgba(23,48,40,.65); }
+    @media (max-width:1000px) { .hero,.stats,.grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:#0e7a5f">Guide dashboard</div>
+            <h1>{{ guide.full_name }}</h1>
+            <div class="muted">{{ guide.destination }} • {{ guide.base_city }} • {{ guide.languages }}</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a class="link-btn" href="/guide-booking?destination={{ guide.destination|urlencode }}">Traveler view</a>
+            <a class="link-btn" href="/guide-logout">Logout</a>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong>{{ requests_for_guide|selectattr('status', 'equalto', 'pending')|list|length }}</strong>Pending requests</div>
+          <div class="stat"><strong>{{ guide.rating }}</strong>Average guide rating</div>
+          <div class="stat"><strong>{{ guide.completed_trips }}</strong>Completed trips</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Guide profile</h2>
+        <p class="muted">{{ guide.specialties }}</p>
+        <div class="grid" style="grid-template-columns:1fr 1fr">
+          <div class="box"><strong>Verification</strong>{{ guide.verification_badge }}</div>
+          <div class="box"><strong>Vehicle</strong>{{ guide.vehicle_type }}</div>
+          <div class="box"><strong>Rate</strong>Rs {{ guide.hourly_rate }} per hour</div>
+          <div class="box"><strong>Contact</strong>{{ guide.phone }}</div>
+        </div>
+      </div>
+    </section>
+    <section class="requests" id="requestList">
+      {% if requests_for_guide %}
+        {% for item in requests_for_guide %}
+        <article class="request-card" id="request-{{ item.id }}">
+          <div class="request-head">
+            <div>
+              <div style="font-size:.8rem;color:#0e7a5f;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Booking {{ item.booking_code }}</div>
+              <h2>{{ item.traveler_name }}</h2>
+              <div class="muted">{{ item.traveler_email }}{% if item.traveler_phone %} • {{ item.traveler_phone }}{% endif %}</div>
+            </div>
+            <div class="badge {{ item.status }}">{{ item.status|title }}</div>
+          </div>
+          <div class="grid">
+            <div class="box"><strong>Destination</strong>{{ item.destination }}</div>
+            <div class="box"><strong>Date & time</strong>{{ item.trip_date }} • {{ item.start_time }}</div>
+            <div class="box"><strong>Pickup point</strong>{{ item.pickup_point }}</div>
+            <div class="box"><strong>Group size</strong>{{ item.group_size }} travelers</div>
+          </div>
+          <div class="muted"><strong style="color:#173028">Notes:</strong> {{ item.notes or 'No special notes added.' }}</div>
+          <div class="actions">
+            <div class="muted">Safety checklist confirmed: {{ 'Yes' if item.safety_acknowledged else 'No' }}</div>
+            {% if item.status == 'pending' %}
+            <button type="button" onclick="acceptRequest({{ item.id }})">Accept request</button>
+            {% else %}
+            <div class="muted">Accepted at {{ item.accepted_at or item.created_at }}</div>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      {% else %}
+        <div class="card empty">No traveler requests yet. Open the traveler booking page and send a request to one of the seeded guides to see the full flow.</div>
+      {% endif %}
+    </section>
+  </div>
+  <script>
+    async function acceptRequest(id) {
+      const res = await fetch(`/api/guide-dashboard/requests/${id}/accept`, { method: "POST", headers: { "Content-Type": "application/json" } });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        window.alert(data.message || "Could not accept request.");
+        return;
+      }
+      window.location.reload();
+    }
+  </script>
+</body>
+</html>

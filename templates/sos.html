@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOS Emergency</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red:#e8002d; --red-dark:#a80020; --bg:#080808; --surface:#131313; --surface-2:#1b1b1b;
+      --border:rgba(255,255,255,0.08); --text:#efefef; --muted:#8c8c8c; --green:#00e676; --amber:#ffb300;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      min-height:100vh; background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif;
+      padding:26px 16px 60px;
+    }
+    .wrap { max-width:560px; margin:0 auto; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:22px; }
+    .back-link {
+      color:rgba(255,255,255,0.7); text-decoration:none; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase;
+    }
+    .logout-link {
+      color:var(--muted); text-decoration:none; font-size:.82rem;
+      border:1px solid var(--border); padding:8px 12px; border-radius:999px;
+    }
+    .hero { text-align:center; margin-bottom:26px; }
+    .badge {
+      display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px;
+      border:1px solid rgba(232,0,45,.25); background:rgba(232,0,45,.08); color:var(--red);
+      font-size:.72rem; letter-spacing:.15em; text-transform:uppercase; font-weight:700; margin-bottom:14px;
+    }
+    .badge-dot { width:7px; height:7px; border-radius:50%; background:var(--red); animation:blink 1.2s infinite; }
+    @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:.25; } }
+    h1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(3.8rem,12vw,5.6rem); letter-spacing:.12em; line-height:1; }
+    h1 em { color:var(--red); font-style:normal; }
+    .subtitle { color:var(--muted); max-width:420px; margin:12px auto 0; line-height:1.7; font-size:.95rem; }
+    .card {
+      background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:18px; margin-bottom:16px;
+      box-shadow:0 18px 40px rgba(0,0,0,.22);
+    }
+    .user-strip { display:flex; align-items:center; gap:14px; }
+    .avatar {
+      width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,var(--red),#ff596f);
+      display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.1rem; flex-shrink:0;
+    }
+    .user-name { font-weight:700; font-size:1rem; }
+    .user-meta { color:var(--muted); font-size:.82rem; margin-top:3px; }
+    .status-pill {
+      margin-left:auto; color:var(--green); display:flex; align-items:center; gap:7px; font-size:.82rem; font-weight:600;
+    }
+    .live-dot { width:8px; height:8px; border-radius:50%; background:var(--green); animation:blink 2s infinite; }
+    .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+    .step {
+      background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 10px; text-align:center;
+      transition:border-color .25s ease, background .25s ease;
+    }
+    .step.active { border-color:rgba(255,179,0,.55); }
+    .step.done { border-color:rgba(0,230,118,.45); }
+    .step.failed { border-color:rgba(232,0,45,.45); }
+    .step-icon { font-size:1.35rem; margin-bottom:4px; }
+    .step-title { font-size:.8rem; font-weight:700; }
+    .step-sub { font-size:.72rem; color:var(--muted); margin-top:2px; }
+    .arena { display:flex; flex-direction:column; align-items:center; margin:18px 0 24px; }
+    .sos-outer { position:relative; width:220px; height:220px; display:flex; align-items:center; justify-content:center; }
+    .pulse {
+      position:absolute; inset:0; border-radius:50%; border:2px solid rgba(232,0,45,.18); animation:pulse 2.6s ease-out infinite;
+    }
+    .pulse:nth-child(2) { animation-delay:1.3s; }
+    @keyframes pulse {
+      0% { transform:scale(.8); opacity:.8; }
+      100% { transform:scale(1.5); opacity:0; }
+    }
+    .sos-btn {
+      position:relative; z-index:1; width:160px; height:160px; border:none; border-radius:50%;
+      background:radial-gradient(circle at 38% 32%, #ff3c5a, var(--red) 52%, var(--red-dark));
+      color:#fff; cursor:pointer; box-shadow:0 0 0 8px rgba(232,0,45,.12), 0 24px 64px rgba(232,0,45,.55);
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; transition:transform .15s ease;
+    }
+    .sos-btn:hover:not(:disabled) { transform:scale(1.04); }
+    .sos-btn:disabled { cursor:not-allowed; opacity:.82; }
+    .sos-btn.firing { animation:fire .8s ease-in-out infinite alternate; }
+    @keyframes fire {
+      from { box-shadow:0 0 0 8px rgba(232,0,45,.15), 0 20px 60px rgba(232,0,45,.5); }
+      to { box-shadow:0 0 0 24px rgba(232,0,45,.05), 0 28px 90px rgba(232,0,45,.8); }
+    }
+    .sos-text { font-family:'Bebas Neue',sans-serif; font-size:3.3rem; letter-spacing:.12em; }
+    .sos-hint { font-size:.68rem; letter-spacing:.2em; text-transform:uppercase; color:rgba(255,255,255,.75); }
+    .caption { margin-top:14px; color:var(--muted); font-size:.82rem; text-align:center; }
+    .location-box, .status-card, .log-box { background:var(--surface); border:1px solid var(--border); border-radius:16px; }
+    .location-box { display:flex; align-items:center; gap:14px; padding:16px 18px; margin-bottom:16px; }
+    .loc-emoji { font-size:1.8rem; }
+    .loc-label { font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+    .loc-value { margin-top:4px; font-size:.9rem; word-break:break-word; }
+    .loc-value a { color:#ff7b8f; text-decoration:none; }
+    .refresh-btn {
+      margin-left:auto; border:1px solid var(--border); background:var(--surface-2); color:var(--text); border-radius:10px;
+      padding:10px 13px; cursor:pointer; font:inherit; font-size:.82rem;
+    }
+    .status-card { display:none; padding:16px 18px; margin-bottom:16px; }
+    .status-card.show { display:block; }
+    .status-card.success { border-color:rgba(0,230,118,.3); background:rgba(0,230,118,.05); }
+    .status-card.error { border-color:rgba(232,0,45,.3); background:rgba(232,0,45,.05); }
+    .status-card.info { border-color:rgba(255,179,0,.3); background:rgba(255,179,0,.05); }
+    .status-head { display:flex; align-items:center; gap:9px; font-weight:700; margin-bottom:8px; }
+    .status-body { color:var(--muted); line-height:1.7; font-size:.92rem; }
+    .status-body strong, .status-body a { color:var(--text); }
+    .section-title { color:var(--muted); font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; margin:14px 0 10px; }
+    .contact {
+      background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 16px;
+      display:flex; align-items:center; gap:12px; margin-bottom:8px;
+    }
+    .contact-icon {
+      width:40px; height:40px; border-radius:12px; background:rgba(232,0,45,.1); display:flex; align-items:center; justify-content:center; font-size:1.2rem;
+    }
+    .contact-name { font-weight:700; font-size:.9rem; }
+    .contact-num { color:var(--muted); font-size:.82rem; margin-top:2px; }
+    .call-btn {
+      margin-left:auto; text-decoration:none; background:var(--red); color:#fff; border-radius:10px; padding:10px 14px; font-size:.82rem; font-weight:700;
+    }
+    .log-box { padding:14px 16px; max-height:170px; overflow:auto; }
+    .log-box:empty::before { content:'Activity log will appear here...'; color:rgba(255,255,255,.2); }
+    .log-entry { display:flex; gap:10px; font-size:.82rem; line-height:1.8; }
+    .log-time { color:rgba(255,255,255,.22); flex-shrink:0; }
+    .log-msg.ok { color:var(--green); }
+    .log-msg.err { color:var(--red); }
+    .log-msg.warn { color:var(--amber); }
+    .log-msg.info { color:var(--text); }
+    @media (max-width:600px) {
+      .topbar { flex-direction:column; align-items:flex-start; }
+      .user-strip { align-items:flex-start; flex-wrap:wrap; }
+      .status-pill { margin-left:0; }
+      .steps { grid-template-columns:1fr; }
+      .location-box { flex-wrap:wrap; }
+      .refresh-btn { margin-left:0; width:100%; }
+      .contact { flex-wrap:wrap; }
+      .call-btn { margin-left:52px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back-link" href="/booking">← Back to Trip Flow</a>
+      <a class="logout-link" href="/logout">Logout</a>
+    </div>
+
+    <div class="hero">
+      <div class="badge"><span class="badge-dot"></span>Emergency System Live</div>
+      <h1>SOS <em>ALERT</em></h1>
+      <p class="subtitle">Share your live GPS location and notify the tourism team plus your registered guardian in one step.</p>
+    </div>
+
+    <div class="card user-strip">
+      <div class="avatar" id="avatarEl">{{ (user_profile.full_name if user_profile else current_user.full_name or 'T')[:1] }}</div>
+      <div>
+        <div class="user-name" id="userNameEl">{{ user_profile.full_name if user_profile else current_user.full_name or "Traveler" }}</div>
+        <div class="user-meta">{{ user_profile.email if user_profile else current_user.email or "Signed in user" }}</div>
+      </div>
+      <div class="status-pill"><span class="live-dot"></span>Protected Session</div>
+    </div>
+
+    <div class="steps">
+      <div class="step" id="s1"><div class="step-icon">📍</div><div class="step-title">Location</div><div class="step-sub">GPS fetch</div></div>
+      <div class="step" id="s2"><div class="step-icon">💬</div><div class="step-title">Team Alert</div><div class="step-sub">WhatsApp</div></div>
+      <div class="step" id="s3"><div class="step-icon">📧</div><div class="step-title">Emails</div><div class="step-sub">Team + guardian</div></div>
+    </div>
+
+    <div class="arena">
+      <div class="sos-outer">
+        <div class="pulse"></div>
+        <div class="pulse"></div>
+        <button class="sos-btn" id="sosBtn" type="button" onclick="triggerSOS()">
+          <span class="sos-text">SOS</span>
+          <span class="sos-hint" id="btnHint">Tap to Send</span>
+        </button>
+      </div>
+      <p class="caption">You stay on this page after trigger and can use the contact buttons below immediately.</p>
+    </div>
+
+    <div class="status-card" id="statusCard">
+      <div class="status-head"><span id="statusIcon"></span><span id="statusTitle"></span></div>
+      <div class="status-body" id="statusBody"></div>
+    </div>
+
+    <div class="location-box">
+      <div class="loc-emoji">🗺️</div>
+      <div style="flex:1">
+        <div class="loc-label">Your Current Location</div>
+        <div class="loc-value" id="locVal">Not fetched yet</div>
+      </div>
+      <button class="refresh-btn" type="button" onclick="fetchGPS()">Refresh GPS</button>
+    </div>
+
+    <div class="section-title">Emergency Contacts</div>
+    <div id="contactsList">
+      {% for contact in contacts %}
+      <div class="contact">
+        <div class="contact-icon">{{ contact.icon }}</div>
+        <div>
+          <div class="contact-name">{{ contact.name }}</div>
+          <div class="contact-num">{{ contact.number }}</div>
+        </div>
+        <a class="call-btn" href="tel:{{ contact.number }}">Call</a>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="section-title">Activity Log</div>
+    <div class="log-box" id="logBox"></div>
+  </div>
+
+  <script>
+    const FALLBACK_CONTACTS = {{ contacts|tojson }};
+    let gpsData = null;
+    let busy = false;
+
+    function log(msg, type = "info") {
+      const box = document.getElementById("logBox");
+      const ts = new Date().toLocaleTimeString();
+      box.innerHTML += `<div class="log-entry"><span class="log-time">${ts}</span><span class="log-msg ${type}">${msg}</span></div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function step(id, state) {
+      const el = document.getElementById(id);
+      el.classList.remove("active", "done", "failed");
+      if (state) el.classList.add(state);
+    }
+
+    function showStatus(type, icon, title, body) {
+      const card = document.getElementById("statusCard");
+      card.className = `status-card show ${type}`;
+      document.getElementById("statusIcon").textContent = icon;
+      document.getElementById("statusTitle").textContent = title;
+      document.getElementById("statusBody").innerHTML = body;
+    }
+
+    function renderContacts(contacts, guardian) {
+      const list = [...(contacts || [])];
+      if (guardian && guardian.phone && !list.some(c => c.number === guardian.phone)) {
+        list.push({
+          name: `Guardian: ${guardian.name || "Emergency Contact"}`,
+          number: guardian.phone,
+          icon: "👨‍👩‍👧"
+        });
+      }
+      const el = document.getElementById("contactsList");
+      el.innerHTML = list.map(c => `
+        <div class="contact">
+          <div class="contact-icon">${c.icon || "📞"}</div>
+          <div>
+            <div class="contact-name">${c.name}</div>
+            <div class="contact-num">${c.number}</div>
+          </div>
+          <a class="call-btn" href="tel:${c.number}">Call</a>
+        </div>
+      `).join("");
+    }
+
+    async function loadContacts() {
+      try {
+        const res = await fetch("/api/sos/contacts");
+        const data = await res.json();
+        renderContacts(data.contacts, data.guardian);
+      } catch {
+        renderContacts(FALLBACK_CONTACTS, null);
+      }
+    }
+
+    function fetchGPS() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+          log("Geolocation is not supported by this browser.", "err");
+          reject(new Error("Geolocation not supported"));
+          return;
+        }
+        step("s1", "active");
+        log("Requesting GPS...", "info");
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            const { latitude, longitude, accuracy } = pos.coords;
+            gpsData = { latitude, longitude, accuracy: Math.round(accuracy) };
+            const mapsUrl = `https://maps.google.com/?q=${latitude},${longitude}`;
+            document.getElementById("locVal").innerHTML =
+              `${latitude.toFixed(5)}, ${longitude.toFixed(5)} · ±${Math.round(accuracy)}m · <a href="${mapsUrl}" target="_blank">Open Map ↗</a>`;
+            step("s1", "done");
+            log(`GPS acquired: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`, "ok");
+            resolve(gpsData);
+          },
+          err => {
+            step("s1", "failed");
+            log(`GPS error: ${err.message}`, "err");
+            reject(err);
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+    }
+
+    async function triggerSOS() {
+      if (busy) return;
+      busy = true;
+      const btn = document.getElementById("sosBtn");
+      btn.disabled = true;
+      btn.classList.add("firing");
+      document.getElementById("btnHint").textContent = "Sending...";
+      step("s2", "active");
+      step("s3", "active");
+      showStatus("info", "⏳", "SOS in progress", "Getting your location and contacting the emergency channels...");
+      log("SOS triggered.", "warn");
+
+      let loc;
+      try {
+        loc = gpsData || await fetchGPS();
+      } catch {
+        showStatus("error", "❌", "Location failed", "Enable location permissions and try again. You can still use the contact buttons below.");
+        resetButton();
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/sos/trigger", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(loc)
+        });
+        const data = await res.json();
+
+        step("s2", (data.team_whatsapp || data.team_call) ? "done" : "failed");
+        step("s3", (data.team_email || data.guardian_email) ? "done" : "failed");
+        renderContacts(data.contacts, data.guardian);
+
+        if (data.team_call) log("Admin voice call placed.", "ok");
+        else log("Admin voice call unavailable.", "warn");
+
+        if (data.team_whatsapp) log("Team WhatsApp alert sent.", "ok");
+        else log("Team WhatsApp alert unavailable.", "warn");
+
+        if (data.team_email) log("Team email alert sent.", "ok");
+        else log("Team email alert unavailable.", "warn");
+
+        if (data.guardian_email) log("Guardian email alert sent.", "ok");
+        else log("Guardian email alert unavailable.", "warn");
+
+        if (data.success) {
+          const mapsUrl = `https://maps.google.com/?q=${data.location.lat},${data.location.lng}`;
+          showStatus(
+            "success",
+            "✅",
+            "SOS sent successfully",
+            `Tourist <strong>${data.user}</strong> has been alerted through available channels.<br><br>
+             <strong>Team WhatsApp:</strong> ${data.team_whatsapp ? "Sent" : "Unavailable"}<br>
+             <strong>Admin Voice Call:</strong> ${data.team_call ? "Placed" : "Unavailable"}<br>
+             <strong>Team Email:</strong> ${data.team_email ? "Sent" : "Unavailable"}<br>
+             <strong>Guardian Email:</strong> ${data.guardian_email ? "Sent" : "Unavailable"}<br>
+             <strong>Location:</strong> <a href="${mapsUrl}" target="_blank">Open in Google Maps ↗</a>`
+          );
+        } else {
+          showStatus("error", "❌", "SOS failed", `${(data.errors || []).join("<br>") || "No alert channel is currently available."}`);
+        }
+      } catch (err) {
+        step("s2", "failed");
+        step("s3", "failed");
+        log(`Alert error: ${err.message}`, "err");
+        showStatus("error", "❌", "SOS failed", "Server error while sending alerts. Please use the contact buttons below immediately.");
+      }
+
+      resetButton();
+    }
+
+    function resetButton() {
+      busy = false;
+      const btn = document.getElementById("sosBtn");
+      btn.disabled = false;
+      btn.classList.remove("firing");
+      document.getElementById("btnHint").textContent = "Tap to Send";
+    }
+
+    loadContacts();
+    fetchGPS().catch(() => {});
+  </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Trip Budget Summary</title>
+  <style>
+    body {
+      background: #f6f1ec;
+      font-family: "Poppins", sans-serif;
+    }
+    .summary-wrapper {
+      max-width: 640px;
+      margin: 60px auto;
+      background: white;
+      border-radius: 18px;
+      padding: 35px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    .summary-card {
+      display: flex;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px dashed #ddd;
+    }
+    .total {
+      margin-top: 20px;
+      padding: 18px;
+      background: #f3e8e3;
+      border-radius: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+    }
+    .cta {
+      text-align: center;
+      margin-top: 12px;
+    }
+    .cta button {
+      margin: 10px;
+      background: #4b2e2e;
+      color: white;
+      border: none;
+      padding: 14px 26px;
+      border-radius: 30px;
+      cursor: pointer;
+    }
+    .cta .sos-btn {
+      background: linear-gradient(135deg, #c44536, #8e1b1b);
+      box-shadow: 0 6px 18px rgba(196,69,54,0.25);
+    }
+  </style>
+</head>
+<body>
+<div class="summary-wrapper">
+  <h1>Your Trip Budget Summary</h1>
+
+  <div class="summary-card"><span>Destination</span><span id="destination"></span></div>
+  <div class="summary-card"><span>People</span><span id="people"></span></div>
+  <div class="summary-card"><span>Per Head</span><span id="perHead"></span></div>
+  <div class="summary-card"><span>Duration</span><span id="duration"></span></div>
+  <div class="summary-card"><span>Stay</span><span id="stay"></span></div>
+  <div class="summary-card"><span>Travel</span><span id="travel"></span></div>
+  <div class="summary-card"><span>Activities</span><span id="Activities"></span></div>
+
+  <div class="total">
+    <span>Total Budget</span>
+    <strong id="total"></strong>
+  </div>
+
+  <div class="cta">
+    <button onclick="window.location.href='/budget'">Plan Another Trip</button>
+    <button onclick="goToBooking()">Travel Booking</button>
+    <button class="sos-btn" onclick="window.location.href='/sos'">SOS Emergency</button>
+  </div>
+</div>
+
+<script>
+  const data = JSON.parse(localStorage.getItem("budgetData"));
+
+  if (!data) {
+    window.location.href = "/budget";
+  }
+
+  const activityBudget = data.activities_budget ?? data.Activities_budget ?? data.food_budget ?? 0;
+
+  document.getElementById("destination").innerText = data.destination;
+  document.getElementById("people").innerText = data.people;
+  document.getElementById("perHead").innerText = "Rs " + data.per_head;
+  document.getElementById("duration").innerText = data.duration;
+  document.getElementById("stay").innerText = "Rs " + data.stay_budget;
+  document.getElementById("travel").innerText = "Rs " + data.travel_budget;
+  document.getElementById("Activities").innerText = "Rs " + activityBudget;
+  document.getElementById("total").innerText = "Rs " + data.total_budget;
+
+  function goToBooking() {
+    localStorage.setItem("bookingDestination", data.destination);
+    window.location.href = "/booking";
+  }
+</script>
+</body>
+</html>

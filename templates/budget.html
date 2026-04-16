@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Budget</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='images/style.css') }}">
+  <base href="/static/">
+</head>
+
+<body class="budget">
+
+  <div class="budget-wrapper">
+    <h1 class="budget-title">
+      <font color="brown" size="5">
+        Plan Your Budget Trip
+      </font>
+    </h1>
+
+    <!-- Squad Size -->
+    <select id="squad" class="budget-dropdown" onchange="handleSquad()">
+      <option selected disabled>Squad size</option>
+      <option value="1">Solo</option>
+      <option value="2">Couple</option>
+      <option value="group">Friends / Family</option>
+    </select>
+
+    <!-- Number of people -->
+    <select id="peopleCount" class="budget-dropdown" style="display:none;">
+      <option selected disabled>Select number of people</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+      <option value="6">6</option>
+      <option value="7">7</option>
+      <option value="8">8</option>
+      <option value="9">9</option>
+      <option value="10">10</option>
+    </select>
+
+    <input type="hidden" id="finalPeopleCount">
+
+    <!-- Budget -->
+    <select id="perHeadBudget" class="budget-dropdown">
+      <option selected disabled>Cash check (per person)</option>
+      <option value="2000">₹2,000</option>
+      <option value="3000">₹3,000</option>
+      <option value="4000">₹4,000</option>
+      <option value="5000">₹5,000</option>
+      <option value="7000">₹7,000</option>
+      <option value="10000">₹10,000</option>
+      <option value="15000">₹15,000</option>
+      <option value="20000">₹20,000</option>
+    </select>
+
+    <!-- Duration -->
+    <select id="duration" class="budget-dropdown">
+      <option selected disabled>Duration</option>
+      <option>Weekend (2–3 days)</option>
+      <option>4–6 days</option>
+      <option>7–10 days</option>
+      <option>10+ days</option>
+    </select>
+  </div>
+
+  <div style="text-align:center; margin-top:30px;">
+    <button onclick="calculateAndGo()"
+      style="background:#4b2e2e;color:white;padding:14px 26px;border:none;border-radius:25px;">
+      Let’s Plan 🚀
+    </button>
+  </div>
+
+  <script>
+    function handleSquad() {
+      const squad = document.getElementById("squad").value;
+      const peopleDropdown = document.getElementById("peopleCount");
+      const finalCount = document.getElementById("finalPeopleCount");
+
+      if (squad === "group") {
+        peopleDropdown.style.display = "block";
+        finalCount.value = "";
+      } else {
+        peopleDropdown.style.display = "none";
+        finalCount.value = squad;
+      }
+    }
+
+    document.getElementById("peopleCount").addEventListener("change", function () {
+      document.getElementById("finalPeopleCount").value = this.value;
+    });
+
+    function calculateAndGo() {
+      const people = document.getElementById("finalPeopleCount").value;
+      const perHead = document.getElementById("perHeadBudget").value;
+      const duration = document.getElementById("duration").value;
+
+      // Get destination from URL parameter (e.g., ?place=kashmir)
+      const params = new URLSearchParams(window.location.search);
+      const destination = params.get("place") || localStorage.getItem("destination") || "Unknown";
+
+      if (!people || !perHead || !duration) {
+        alert("Please fill all details 🙂");
+        return;
+      }
+
+      fetch("/calculate-budget", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          people: Number(people),
+          per_head: Number(perHead)
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        data.duration = duration;
+        data.destination = destination;   // 🔥 store destination
+        localStorage.setItem("budgetData", JSON.stringify(data));
+        window.location.href = "/summary";
+      })
+      .catch(() => alert("Start Flask server first 😭"));
+    }
+  </script>
+
+</body>
+</html>

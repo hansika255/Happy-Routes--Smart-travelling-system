@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Happy Routes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream:#faf7f2; --white:#fff; --sand:#e4d9c6; --teal:#2a7c6f; --teal-lite:#d2ede9;
+      --gold:#c9941a; --gold-lite:#f7e9c0; --ink:#1e1a14; --muted:#7a7060; --red:#c0392b; --mint:#27ae7a;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--cream); color:var(--ink); min-height:100vh; }
+    nav { display:flex; justify-content:space-between; align-items:center; padding:18px 24px; border-bottom:1px solid var(--sand); background:rgba(250,247,242,0.95); position:sticky; top:0; }
+    nav a { color:inherit; text-decoration:none; }
+    .brand { font-family:'Cormorant Garamond',serif; font-size:2rem; }
+    .brand span, .login-link b { color:var(--teal); }
+    .login-link { font-size:.9rem; color:var(--muted); }
+    .wrap { max-width:900px; margin:32px auto 60px; padding:0 20px; }
+    .hero { text-align:center; margin-bottom:26px; }
+    .hero h1 { font-family:'Cormorant Garamond',serif; font-size:3rem; margin-bottom:8px; }
+    .hero p { color:var(--muted); }
+    .steps { display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:22px; }
+    .step-dot { width:38px; height:38px; border-radius:999px; display:flex; align-items:center; justify-content:center; border:2px solid var(--sand); color:var(--muted); background:#f3ede2; font-weight:700; }
+    .step-dot.active { border-color:var(--teal); background:var(--teal-lite); color:var(--teal); }
+    .step-dot.done { border-color:var(--mint); background:#e8f5ef; color:var(--mint); }
+    .step-line { width:90px; height:2px; background:var(--sand); }
+    .step-line.done { background:var(--mint); }
+    .card { background:var(--white); border:1px solid var(--sand); border-radius:20px; padding:28px; box-shadow:0 10px 28px rgba(0,0,0,0.04); }
+    .card.hidden { display:none; }
+    .card-head { margin-bottom:22px; padding-bottom:16px; border-bottom:1px solid var(--sand); }
+    .card-head h2 { font-family:'Cormorant Garamond',serif; font-size:2rem; margin-bottom:6px; }
+    .card-head p { color:var(--muted); font-size:.95rem; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .full { grid-column:1 / -1; }
+    label { display:block; margin-bottom:6px; color:var(--muted); font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+    input { width:100%; padding:12px 14px; border-radius:12px; border:1.5px solid var(--sand); background:#f9f6f1; font:inherit; }
+    input:focus { outline:none; border-color:var(--teal); box-shadow:0 0 0 3px rgba(42,124,111,0.12); background:#fff; }
+    input.error { border-color:var(--red); background:#fff7f7; }
+    input.verified { border-color:var(--mint); background:#f5fffa; }
+    .email-row, .otp-row { display:flex; gap:10px; }
+    .otp-row { margin-top:10px; display:none; }
+    .otp-row.show { display:flex; }
+    .otp-input { max-width:180px; letter-spacing:.4em; text-align:center; }
+    .btn, .btn-secondary, .btn-otp { border:none; border-radius:12px; cursor:pointer; font:inherit; font-weight:700; }
+    .btn { background:var(--teal); color:#fff; padding:13px 22px; box-shadow:0 8px 20px rgba(42,124,111,0.25); }
+    .btn-secondary { background:transparent; color:var(--muted); border:1.5px solid var(--sand); padding:13px 22px; }
+    .btn-otp { padding:0 18px; background:var(--teal); color:#fff; white-space:nowrap; }
+    .btn-verify { background:var(--gold-lite); color:var(--gold); border:1px solid rgba(201,148,26,.35); padding:0 18px; border-radius:12px; font-weight:700; }
+    .btn:disabled, .btn-otp:disabled { opacity:.55; cursor:not-allowed; }
+    .hint, .err, .otp-state { font-size:.82rem; margin-top:6px; min-height:18px; }
+    .hint { color:var(--muted); }
+    .err { color:var(--red); }
+    .otp-state.ok { color:var(--mint); }
+    .otp-state.bad { color:var(--red); }
+    .actions { display:flex; justify-content:space-between; margin-top:24px; padding-top:18px; border-top:1px solid var(--sand); }
+    .pw-meter { height:4px; background:#eee1cf; border-radius:999px; margin-top:10px; overflow:hidden; }
+    .pw-bar { height:100%; width:0; background:var(--red); transition:all .25s; }
+    .toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(80px); background:#fff; border:1px solid var(--sand); border-radius:14px; padding:14px 18px; min-width:260px; box-shadow:0 10px 28px rgba(0,0,0,.08); opacity:0; transition:.3s; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    .toast.success { color:var(--mint); border-color:rgba(39,174,122,.35); }
+    .toast.error { color:var(--red); border-color:rgba(192,57,43,.25); }
+    @media (max-width:700px) { .grid { grid-template-columns:1fr; } .full { grid-column:auto; } .email-row, .otp-row, .actions { flex-direction:column; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/" class="brand">Happy <span>Routes</span></a>
+    <a href="/login" class="login-link">Already a member? <b>Sign In -></b></a>
+  </nav>
+
+  <div class="wrap">
+    <div class="hero">
+      <h1>Create Your Account</h1>
+      <p>Join the travel planner and save your journey details.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step-dot active" id="dot1">1</div>
+      <div class="step-line" id="line"></div>
+      <div class="step-dot" id="dot2">2</div>
+    </div>
+
+    <section class="card" id="card1">
+      <div class="card-head">
+        <h2>Personal Information</h2>
+        <p>Tell us about yourself first.</p>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="full_name">Full Name</label>
+          <input id="full_name" type="text" placeholder="e.g. Arjun Sharma">
+          <div class="err" id="e-full_name"></div>
+        </div>
+        <div>
+          <label for="username">Username</label>
+          <input id="username" type="text" placeholder="e.g. arjun_travels">
+          <div class="err" id="e-username"></div>
+        </div>
+        <div class="full">
+          <label for="email">Email</label>
+          <div class="email-row">
+            <input id="email" type="email" placeholder="you@example.com">
+            <button class="btn-otp" id="otp-btn-user" type="button" onclick="sendOtp('user')">Send OTP</button>
+          </div>
+          <div class="otp-row" id="otp-row-user">
+            <input class="otp-input" id="otp-user" type="text" maxlength="6" placeholder="------">
+            <button class="btn-verify" type="button" onclick="verifyOtp('user')">Verify OTP</button>
+            <div class="otp-state" id="otp-st-user"></div>
+          </div>
+          <div class="err" id="e-email"></div>
+        </div>
+        <div>
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="Minimum 8 characters" oninput="pwStrength(this.value)">
+          <div class="pw-meter"><div class="pw-bar" id="pwb"></div></div>
+          <div class="hint" id="pwh"></div>
+          <div class="err" id="e-password"></div>
+        </div>
+        <div>
+          <label for="confirm_password">Confirm Password</label>
+          <input id="confirm_password" type="password" placeholder="Re-enter password">
+          <div class="err" id="e-confirm_password"></div>
+        </div>
+        <div>
+          <label for="phone">Phone Number</label>
+          <input id="phone" type="tel" maxlength="10" placeholder="10-digit number">
+          <div class="err" id="e-phone"></div>
+        </div>
+        <div>
+          <label for="aadhaar">Aadhaar Number</label>
+          <input id="aadhaar" type="text" maxlength="12" placeholder="12-digit Aadhaar">
+          <div class="err" id="e-aadhaar"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <span></span>
+        <button class="btn" type="button" onclick="go2()">Continue -></button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="card2">
+      <div class="card-head">
+        <h2>Guardian Information</h2>
+        <p>Guardian must be 18 years or older.</p>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="guardian_name">Guardian Name</label>
+          <input id="guardian_name" type="text" placeholder="e.g. Rajesh Sharma">
+          <div class="err" id="e-guardian_name"></div>
+        </div>
+        <div>
+          <label for="guardian_age">Guardian Age</label>
+          <input id="guardian_age" type="number" min="18" max="120" placeholder="18 or above">
+          <div class="err" id="e-guardian_age"></div>
+        </div>
+        <div class="full">
+          <label for="guardian_email">Guardian Email</label>
+          <div class="email-row">
+            <input id="guardian_email" type="email" placeholder="guardian@example.com">
+            <button class="btn-otp" id="otp-btn-guardian" type="button" onclick="sendOtp('guardian')">Send OTP</button>
+          </div>
+          <div class="otp-row" id="otp-row-guardian">
+            <input class="otp-input" id="otp-guardian" type="text" maxlength="6" placeholder="------">
+            <button class="btn-verify" type="button" onclick="verifyOtp('guardian')">Verify OTP</button>
+            <div class="otp-state" id="otp-st-guardian"></div>
+          </div>
+          <div class="err" id="e-guardian_email"></div>
+        </div>
+        <div>
+          <label for="guardian_phone">Guardian Phone</label>
+          <input id="guardian_phone" type="tel" maxlength="10" placeholder="10-digit number">
+          <div class="err" id="e-guardian_phone"></div>
+        </div>
+        <div>
+          <label for="guardian_aadhaar">Guardian Aadhaar</label>
+          <input id="guardian_aadhaar" type="text" maxlength="12" placeholder="12-digit Aadhaar">
+          <div class="err" id="e-guardian_aadhaar"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-secondary" type="button" onclick="go1()"><- Back</button>
+        <button class="btn" id="btn-sub" type="button" onclick="submitForm()">Complete Registration</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const verified = { user: false, guardian: false };
+
+    function showToast(msg, type = 'info', dur = 3500) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `toast show ${type}`;
+      clearTimeout(t._t);
+      t._t = setTimeout(() => { t.className = 'toast'; }, dur);
+    }
+
+    function setErr(id, msg) {
+      const el = document.getElementById(`e-${id}`);
+      const input = document.getElementById(id);
+      if (el) el.textContent = msg;
+      if (input) input.classList.toggle('error', !!msg);
+    }
+
+    function clearErrs(...ids) {
+      ids.forEach(id => setErr(id, ''));
+    }
+
+    function pwStrength(v) {
+      const bar = document.getElementById('pwb');
+      const hint = document.getElementById('pwh');
+      if (!v) { bar.style.width = '0%'; hint.textContent = ''; return; }
+      let s = 0;
+      if (v.length >= 8) s++;
+      if (/[A-Z]/.test(v)) s++;
+      if (/[0-9]/.test(v)) s++;
+      if (/[^A-Za-z0-9]/.test(v)) s++;
+      const levels = [
+        { w: '25%', c: '#c0392b', l: 'Weak' },
+        { w: '50%', c: '#e67e22', l: 'Fair' },
+        { w: '75%', c: '#2980b9', l: 'Good' },
+        { w: '100%', c: '#27ae60', l: 'Strong' }
+      ];
+      const level = levels[Math.max(0, s - 1)];
+      bar.style.width = level.w;
+      bar.style.background = level.c;
+      hint.textContent = level.l;
+      hint.style.color = level.c;
+    }
+
+    async function sendOtp(type) {
+      const emailId = type === 'user' ? 'email' : 'guardian_email';
+      const nameId = type === 'user' ? 'full_name' : 'guardian_name';
+      const email = document.getElementById(emailId).value.trim();
+      const name = document.getElementById(nameId).value.trim() || 'Traveler';
+      const btn = document.getElementById(`otp-btn-${type}`);
+      const row = document.getElementById(`otp-row-${type}`);
+
+      if (!email || !/\S+@\S+\.\S+/.test(email)) {
+        setErr(emailId, 'Please enter a valid email first.');
+        return;
+      }
+      clearErrs(emailId);
+
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        const res = await fetch('/send_otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, name })
+        });
+        const data = await res.json();
+        if (data.success) {
+          row.classList.add('show');
+          showToast(data.message, 'success');
+          let cd = 60;
+          const iv = setInterval(() => {
+            btn.textContent = `Resend (${--cd}s)`;
+            if (cd <= 0) {
+              clearInterval(iv);
+              btn.textContent = 'Resend OTP';
+              btn.disabled = false;
+            }
+          }, 1000);
+        } else {
+          showToast(data.message, 'error');
+          btn.disabled = false;
+          btn.textContent = 'Send OTP';
+        }
+      } catch {
+        showToast('Network error. Please try again.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Send OTP';
+      }
+    }
+
+    async function verifyOtp(type) {
+      const emailId = type === 'user' ? 'email' : 'guardian_email';
+      const email = document.getElementById(emailId).value.trim();
+      const otp = document.getElementById(`otp-${type}`).value.trim();
+      const statusEl = document.getElementById(`otp-st-${type}`);
+      const emailInp = document.getElementById(emailId);
+
+      if (!otp || otp.length < 6) {
+        showToast('Please enter the 6-digit OTP.', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('/verify_otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, otp })
+        });
+        const data = await res.json();
+        if (data.success) {
+          verified[type] = true;
+          statusEl.textContent = 'Verified';
+          statusEl.className = 'otp-state ok';
+          emailInp.classList.add('verified');
+          emailInp.readOnly = true;
+          showToast(data.message, 'success');
+        } else {
+          statusEl.textContent = data.message;
+          statusEl.className = 'otp-state bad';
+          showToast(data.message, 'error');
+        }
+      } catch {
+        showToast('Verification failed. Please try again.', 'error');
+      }
+    }
+
+    function validateS1() {
+      let ok = true;
+      clearErrs('full_name','username','email','password','confirm_password','phone','aadhaar');
+      if (!document.getElementById('full_name').value.trim()) { setErr('full_name','Full name is required.'); ok = false; }
+      if (!document.getElementById('username').value.trim()) { setErr('username','Username is required.'); ok = false; }
+      const em = document.getElementById('email').value.trim();
+      if (!em || !/\S+@\S+\.\S+/.test(em)) { setErr('email','Please enter a valid email.'); ok = false; }
+      else if (!verified.user) { setErr('email','Please verify your email OTP first.'); ok = false; }
+      const pw = document.getElementById('password').value;
+      if (pw.length < 8) { setErr('password','Password must be at least 8 characters.'); ok = false; }
+      if (pw !== document.getElementById('confirm_password').value) { setErr('confirm_password','Passwords do not match.'); ok = false; }
+      if (!/^\d{10}$/.test(document.getElementById('phone').value.trim())) { setErr('phone','Enter a valid 10-digit phone number.'); ok = false; }
+      if (!/^\d{12}$/.test(document.getElementById('aadhaar').value.trim())) { setErr('aadhaar','Enter a valid 12-digit Aadhaar number.'); ok = false; }
+      return ok;
+    }
+
+    function validateS2() {
+      let ok = true;
+      clearErrs('guardian_name','guardian_age','guardian_email','guardian_phone','guardian_aadhaar');
+      if (!document.getElementById('guardian_name').value.trim()) { setErr('guardian_name','Guardian name is required.'); ok = false; }
+      const age = parseInt(document.getElementById('guardian_age').value, 10);
+      if (!age || age < 18) { setErr('guardian_age','Guardian must be 18 or above.'); ok = false; }
+      const ge = document.getElementById('guardian_email').value.trim();
+      if (!ge || !/\S+@\S+\.\S+/.test(ge)) { setErr('guardian_email','Please enter a valid guardian email.'); ok = false; }
+      if (!/^\d{10}$/.test(document.getElementById('guardian_phone').value.trim())) { setErr('guardian_phone','Enter a valid 10-digit phone number.'); ok = false; }
+      if (!/^\d{12}$/.test(document.getElementById('guardian_aadhaar').value.trim())) { setErr('guardian_aadhaar','Enter a valid 12-digit Aadhaar number.'); ok = false; }
+      return ok;
+    }
+
+    function go2() {
+      if (!validateS1()) { showToast('Please fix the highlighted fields.', 'error'); return; }
+      document.getElementById('card1').classList.add('hidden');
+      document.getElementById('card2').classList.remove('hidden');
+      document.getElementById('dot1').className = 'step-dot done';
+      document.getElementById('dot1').textContent = 'OK';
+      document.getElementById('line').classList.add('done');
+      document.getElementById('dot2').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function go1() {
+      document.getElementById('card2').classList.add('hidden');
+      document.getElementById('card1').classList.remove('hidden');
+      document.getElementById('dot1').className = 'step-dot active';
+      document.getElementById('dot1').textContent = '1';
+      document.getElementById('line').classList.remove('done');
+      document.getElementById('dot2').classList.remove('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function submitForm() {
+      if (!validateS2()) { showToast('Please fix the highlighted fields.', 'error'); return; }
+      const btn = document.getElementById('btn-sub');
+      btn.disabled = true;
+      btn.textContent = 'Registering...';
+
+      const payload = {
+        full_name: document.getElementById('full_name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value,
+        confirm_password: document.getElementById('confirm_password').value,
+        phone: document.getElementById('phone').value.trim(),
+        aadhaar: document.getElementById('aadhaar').value.trim(),
+        guardian_name: document.getElementById('guardian_name').value.trim(),
+        guardian_age: document.getElementById('guardian_age').value,
+        guardian_email: document.getElementById('guardian_email').value.trim(),
+        guardian_phone: document.getElementById('guardian_phone').value.trim(),
+        guardian_aadhaar: document.getElementById('guardian_aadhaar').value.trim()
+      };
+
+      try {
+        const res = await fetch('/submit_register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success', 4000);
+          setTimeout(() => { window.location.href = '/'; }, 1800);
+        } else {
+          showToast(data.message, 'error');
+          btn.disabled = false;
+          btn.textContent = 'Complete Registration';
+        }
+      } catch {
+        showToast('Server error. Please try again.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Complete Registration';
+      }
+    }
+  </script>
+</body>
+</html>

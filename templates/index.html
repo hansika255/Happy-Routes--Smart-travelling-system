@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Happy Routes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <base href="/static/">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blush:    #f7d6d0;
+      --lavender: #ddd6f3;
+      --mint:     #c9ead8;
+      --butter:   #f9ecc8;
+      --sky:      #cce4f4;
+      --peach:    #fce4c8;
+      --rose:     #e8c8d8;
+      --sage:     #d4e8d0;
+      --lilac:    #e4d0f0;
+      --cream:    #fdf6ee;
+      --ink:      #3a3340;
+      --ink-soft: #7a6e84;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image: url('/static/images/bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* frosted glass card */
+    .card {
+      position: relative;
+      background: rgba(253, 246, 238, 0.72);
+      backdrop-filter: blur(28px) saturate(1.4);
+      -webkit-backdrop-filter: blur(28px) saturate(1.4);
+      border: 1px solid rgba(255,255,255,0.55);
+      border-radius: 28px;
+      padding: 52px 48px 44px;
+      width: min(460px, 92vw);
+      box-shadow:
+        0 8px 40px rgba(90,70,110,0.13),
+        0 2px 8px  rgba(90,70,110,0.08),
+        inset 0 1px 0 rgba(255,255,255,0.7);
+      animation: fadeUp 0.7s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(24px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* pastel pill accent strip */
+    .palette-strip {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 28px;
+    }
+    .palette-strip span {
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.6rem;
+      font-weight: 300;
+      color: var(--ink);
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    h1 em {
+      font-style: italic;
+      color: #9b7fb0;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+
+    .auth-links {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .auth-link {
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(180,160,200,0.35);
+      background: rgba(255,255,255,0.55);
+      color: var(--ink);
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .auth-link:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.8);
+      box-shadow: 0 4px 12px rgba(100,80,130,0.12);
+    }
+
+    /* label */
+    label {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+    }
+
+    /* custom select wrapper */
+    .select-wrap {
+      position: relative;
+      margin-bottom: 28px;
+    }
+    .select-wrap::after {
+      content: '↓';
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      color: #9b7fb0;
+      pointer-events: none;
+      transition: transform 0.2s;
+    }
+    .select-wrap:focus-within::after {
+      transform: translateY(-50%) rotate(180deg);
+    }
+
+    select {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background: rgba(255,255,255,0.6);
+      border: 1.5px solid rgba(180,160,200,0.35);
+      border-radius: 14px;
+      padding: 14px 44px 14px 18px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--ink);
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    select:focus {
+      border-color: #c4aee0;
+      box-shadow: 0 0 0 3px rgba(196,174,224,0.22);
+      background: rgba(255,255,255,0.85);
+    }
+    select option { color: var(--ink); }
+
+    /* destination chips preview */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .chip {
+      padding: 5px 13px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      color: var(--ink);
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+    .chip:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(100,80,130,0.15);
+    }
+    .chip.active { border-color: rgba(100,80,130,0.4); }
+
+    /* go button */
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #d4b8e8 0%, #b8cce8 50%, #b8e0d0 100%);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 18px rgba(180,150,220,0.3);
+    }
+    .btn:hover:not(:disabled) {
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(180,150,220,0.4);
+    }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+
+    /* footer note */
+    .foot {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+
+    <div class="palette-strip">
+      <span style="background:var(--blush)"></span>
+      <span style="background:var(--lavender)"></span>
+      <span style="background:var(--mint)"></span>
+      <span style="background:var(--butter)"></span>
+      <span style="background:var(--sky)"></span>
+      <span style="background:var(--peach)"></span>
+      <span style="background:var(--rose)"></span>
+      <span style="background:var(--sage)"></span>
+      <span style="background:var(--lilac)"></span>
+    </div>
+
+    <h1>Happy<br><em>Routes</em></h1>
+    <p class="subtitle">India's most beloved escapes</p>
+    <div class="auth-links">
+      <a class="auth-link" href="/register">Register</a>
+      <a class="auth-link" href="/login">Login</a>
+      <a class="auth-link" href="#" onclick="goToGuidePage(event)">Book Guide</a>
+      <a class="auth-link" href="/guide-login">Guide Portal</a>
+    </div>
+
+    <label for="destination">Where shall we wander?</label>
+
+    <div class="select-wrap">
+      <select id="destination" onchange="syncChips()">
+        <option value="">Choose a destination…</option>
+        <option value="/punjab">Punjab</option>
+        <option value="/kashmir">Kashmir</option>
+        <option value="/uttarakhand">Uttarakhand</option>
+        <option value="/rajasthan">Rajasthan</option>
+        <option value="/kerala">Kerala</option>
+        <option value="/himachal">Himachal Pradesh</option>
+        <option value="/goa">Goa</option>
+        <option value="/sikkim">Sikkim</option>
+        <option value="/meghalaya">Meghalaya</option>
+        <option value="/ladakh">Ladakh</option>
+      </select>
+    </div>
+
+    <!-- quick-pick chips -->
+    <div class="chips" id="chips">
+      <span class="chip" style="background:var(--blush)"    data-val="/punjab">Punjab</span>
+      <span class="chip" style="background:var(--lavender)" data-val="/kashmir">Kashmir</span>
+      <span class="chip" style="background:var(--mint)"     data-val="/uttarakhand">Uttarakhand</span>
+      <span class="chip" style="background:var(--butter)"   data-val="/rajasthan">Rajasthan</span>
+      <span class="chip" style="background:var(--sky)"      data-val="/kerala">Kerala</span>
+      <span class="chip" style="background:var(--peach)"    data-val="/himachal">Himachal</span>
+      <span class="chip" style="background:var(--rose)"     data-val="/goa">Goa</span>
+      <span class="chip" style="background:var(--sage)"     data-val="/sikkim">Sikkim</span>
+      <span class="chip" style="background:var(--lilac)"    data-val="/meghalaya">Meghalaya</span>
+      <span class="chip" style="background:var(--cream);border:1.5px solid #e0d8ec" data-val="/ladakh">Ladakh</span>
+    </div>
+
+    <button class="btn" id="goBtn" onclick="goToPage()" disabled>
+      Begin the Journey ✦
+    </button>
+
+    <p class="foot">10 destinations · curated routes · good vibes only</p>
+  </div>
+
+  <script>
+    const select  = document.getElementById('destination');
+    const goBtn   = document.getElementById('goBtn');
+    const chips   = document.querySelectorAll('.chip');
+
+    // chip click → set select
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        select.value = chip.dataset.val;
+        syncChips();
+      });
+    });
+
+    function syncChips() {
+      const val = select.value;
+      chips.forEach(c => c.classList.toggle('active', c.dataset.val === val));
+      goBtn.disabled = !val;
+    }
+
+    function goToPage() {
+      const dest = select.value;
+      if (dest) window.location.href = dest;
+    }
+
+    function goToGuidePage(event) {
+      if (event) event.preventDefault();
+      const dest = select.value ? select.value.replace("/", "") : "";
+      const guideUrl = dest ? `/guide-booking?destination=${encodeURIComponent(dest)}` : "/guide-booking";
+      window.location.href = guideUrl;
+    }
+  </script>
+</body>
+</html>

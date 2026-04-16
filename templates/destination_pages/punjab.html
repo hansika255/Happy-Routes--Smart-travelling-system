@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Punjab – Happy Routes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Mulish:wght@300;400&display=swap" rel="stylesheet">
+  <base href="/static/">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --saffron: #f4821e; --gold: #f5c842; --deep: #4a1a00;
+      --cream: #fff8ee; --wheat: rgba(244,200,80,0.18);
+    }
+    body {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background-image: url('/static/images/punjab-bg.jpg');
+      background-size: cover; background-position: center; background-attachment: fixed;
+      font-family: 'Mulish', sans-serif;
+    }
+    .overlay {
+      position: fixed; inset: 0;
+      background: linear-gradient(135deg, rgba(74,26,0,0.6) 0%, rgba(120,50,0,0.3) 50%, rgba(200,100,0,0.35) 100%);
+    }
+    .card {
+      position: relative; z-index: 2;
+      background: rgba(255,248,238,0.13);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: 4px solid var(--saffron);
+      border-bottom: 4px solid var(--gold);
+      border-left: 1px solid rgba(244,130,30,0.3);
+      border-right: 1px solid rgba(244,130,30,0.3);
+      border-radius: 2px; padding: 52px 48px 44px;
+      width: min(480px, 92vw); text-align: center;
+      box-shadow: 0 0 60px rgba(244,130,30,0.25);
+      animation: rise 0.7s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes rise { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+    .back-link {
+      position: absolute; top: 18px; left: 22px;
+      color: var(--gold); font-size: 0.75rem; letter-spacing: 0.1em;
+      text-transform: uppercase; text-decoration: none; opacity: 0.8;
+      transition: opacity 0.2s;
+    }
+    .back-link:hover { opacity: 1; }
+    .top-pattern { font-size: 1.6rem; margin-bottom: 14px; letter-spacing: 4px; }
+    h1 {
+      font-family: 'Abril Fatface', serif; font-size: 4rem; font-weight: 400;
+      color: var(--cream); letter-spacing: 1px; line-height: 1;
+      text-shadow: 3px 3px 0 rgba(244,130,30,0.4); margin-bottom: 6px;
+    }
+    .tagline { font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 36px; }
+    .divider {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 30px;
+      color: var(--saffron); font-size: 0.8rem;
+    }
+    .divider::before, .divider::after { content:''; flex:1; height:1px; background: var(--saffron); opacity:0.4; }
+
+    .places-label { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; opacity: 0.9; }
+    .places-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 26px; }
+    .place-link {
+      display: block; padding: 13px 14px;
+      background: rgba(244,200,80,0.1);
+      border: 1px solid rgba(244,130,30,0.3);
+      border-radius: 2px; color: var(--cream);
+      text-decoration: none; font-size: 0.84rem; font-weight: 300;
+      transition: background 0.2s, transform 0.2s;
+      animation: rise 0.7s cubic-bezier(.22,1,.36,1) both;
+    }
+    .place-link:nth-child(1){animation-delay:.1s} .place-link:nth-child(2){animation-delay:.15s}
+    .place-link:nth-child(3){animation-delay:.2s}  .place-link:nth-child(4){animation-delay:.25s}
+    .place-link:nth-child(5){animation-delay:.3s}  .place-link:nth-child(6){animation-delay:.35s}
+    .place-link .icon { font-size: 1.1rem; display: block; margin-bottom: 4px; }
+    .place-link:hover { background: rgba(244,130,30,0.22); transform: translateY(-3px); }
+
+    .budget-btn {
+      display: block; width: 100%; margin-top: 6px; padding: 16px;
+      background: linear-gradient(135deg, var(--saffron), var(--gold));
+      border: none; border-radius: 2px; cursor: pointer;
+      font-family: 'Mulish', sans-serif; font-size: 0.85rem; font-weight: 400;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--deep);
+      text-decoration: none;
+      box-shadow: 0 4px 20px rgba(244,130,30,0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+      animation: rise 0.7s 0.4s cubic-bezier(.22,1,.36,1) both;
+    }
+    .budget-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(244,130,30,0.5); }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="card">
+    <a href="/" class="back-link">← All Destinations</a>
+    <div class="top-pattern">🌾 ✦ 🌾</div>
+    <h1>Punjab</h1>
+    <p class="tagline">Land of Five Rivers</p>
+    <div class="divider">✦</div>
+    <p class="places-label">Must Visit Places</p>
+    <div class="places-grid">
+      <a href="/places-punjab/golden-temple" class="place-link"><span class="icon">🪙</span>Golden Temple</a>
+      <a href="/places-punjab/wagah-border" class="place-link"><span class="icon">🚩</span>Wagah Border</a>
+      <a href="/places-punjab/jallianwala" class="place-link"><span class="icon">🕊</span>Jallianwala Bagh</a>
+      <a href="/places-punjab/anandpur" class="place-link"><span class="icon">⚔</span>Anandpur Sahib</a>
+      <a href="/places-punjab/patiala" class="place-link"><span class="icon">🏰</span>Patiala</a>
+      <a href="/places-punjab/chandigarh" class="place-link"><span class="icon">🌆</span>Chandigarh</a>
+    </div>
+    <a href="/budget?place=punjab" class="budget-btn">💰 Budget Buddy</a>
+  </div>
+</body>
+</html>

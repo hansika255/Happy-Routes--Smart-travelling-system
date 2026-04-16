@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Uttarakhand – Happy Routes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;1,300;1,500&family=Work+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <base href="/static/">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --pine:#1b4332; --moss:#52b788; --snow:#f0f4f8; --mist:rgba(82,183,136,0.15); }
+    body {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background-image: url('/static/images/uttarakhand-bg.jpg');
+      background-size: cover; background-position: center; background-attachment: fixed;
+      font-family: 'Work Sans', sans-serif;
+    }
+    .overlay { position:fixed; inset:0; background: linear-gradient(180deg,rgba(10,30,20,0.65) 0%,rgba(20,60,40,0.4) 100%); }
+    .card {
+      position:relative; z-index:2;
+      background:rgba(15,35,25,0.55);
+      backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+      border:1px solid rgba(82,183,136,0.2); border-radius:16px;
+      padding:52px 48px 44px; width:min(480px,92vw); text-align:center;
+      box-shadow:0 0 60px rgba(20,80,50,0.4);
+      animation: rise 0.8s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes rise { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+    .back-link { position:absolute;top:18px;left:22px;color:var(--moss);font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;opacity:0.75;transition:opacity 0.2s; }
+    .back-link:hover{opacity:1;}
+    .leaf { font-size:1.8rem; margin-bottom:12px; display:block; filter:hue-rotate(0deg); }
+    h1 {
+      font-family:'Fraunces',serif; font-style:italic; font-size:3.2rem; font-weight:300;
+      color:var(--snow); line-height:1; margin-bottom:6px;
+      text-shadow:0 2px 16px rgba(0,0,0,0.4);
+    }
+    .tagline { font-size:0.78rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--moss); margin-bottom:36px; }
+    .divider { width:40px; height:2px; background:var(--moss); margin:0 auto 32px; border-radius:99px; }
+    .places-label { font-size:0.7rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--moss); margin-bottom:14px; }
+    .places-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:26px; }
+    .place-link {
+      display:block; padding:13px 14px;
+      background:rgba(82,183,136,0.1); border:1px solid rgba(82,183,136,0.2);
+      border-radius:10px; color:var(--snow); text-decoration:none;
+      font-size:0.84rem; font-weight:300;
+      transition:background 0.2s,transform 0.2s;
+      animation:rise 0.8s cubic-bezier(.22,1,.36,1) both;
+    }
+    .place-link:nth-child(1){animation-delay:.1s} .place-link:nth-child(2){animation-delay:.15s}
+    .place-link:nth-child(3){animation-delay:.2s}  .place-link:nth-child(4){animation-delay:.25s}
+    .place-link:nth-child(5){animation-delay:.3s}  .place-link:nth-child(6){animation-delay:.35s}
+    .place-link .icon{font-size:1.1rem;display:block;margin-bottom:4px;}
+    .place-link:hover{background:rgba(82,183,136,0.24);transform:translateY(-3px);}
+    .budget-btn {
+      display:block;width:100%;margin-top:6px;padding:16px;
+      background:linear-gradient(135deg,#2d6a4f,var(--moss));
+      border:none;border-radius:10px;cursor:pointer;
+      font-family:'Work Sans',sans-serif;font-size:0.85rem;font-weight:400;
+      letter-spacing:0.12em;text-transform:uppercase;color:var(--snow);
+      text-decoration:none;
+      box-shadow:0 4px 20px rgba(52,168,100,0.35);
+      transition:transform 0.2s,box-shadow 0.2s;
+      animation:rise 0.8s 0.4s cubic-bezier(.22,1,.36,1) both;
+    }
+    .budget-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(52,168,100,0.45);}
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="card">
+    <a href="/" class="back-link">← All Destinations</a>
+    <span class="leaf">🌲</span>
+    <h1>Uttarakhand</h1>
+    <p class="tagline">Devbhoomi · Land of Gods</p>
+    <div class="divider"></div>
+    <p class="places-label">Must Visit Places</p>
+    <div class="places-grid">
+      <a href="/places-uttarakhand/rishikesh" class="place-link"><span class="icon">🕉</span>Rishikesh</a>
+      <a href="/places-uttarakhand/haridwar" class="place-link"><span class="icon">🪔</span>Haridwar</a>
+      <a href="/places-uttarakhand/nainital" class="place-link"><span class="icon">🏞</span>Nainital</a>
+      <a href="/places-uttarakhand/kedarnath" class="place-link"><span class="icon">⛰</span>Kedarnath</a>
+      <a href="/places-uttarakhand/auli" class="place-link"><span class="icon">🎿</span>Auli</a>
+      <a href="/places-uttarakhand/corbett" class="place-link"><span class="icon">🐯</span>Jim Corbett</a>
+    </div>
+    <a href="/budget?place=uttarakhand" class="budget-btn">💰 Budget Buddy</a>
+  </div>
+</body>
+</html>

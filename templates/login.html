@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In - Happy Routes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream:#faf7f2; --sand:#e4d9c6; --gold-lite:#f7e9c0; --teal:#2a7c6f; --teal-lite:#d2ede9;
+      --ink:#1e1a14; --muted:#7a7060; --red:#c0392b; --mint:#27ae7a; --white:#fff; --input:#f9f6f1; --border:#e0d5c2;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html, body { height:100%; font-family:'Plus Jakarta Sans',sans-serif; background:var(--cream); color:var(--ink); }
+    .bg { position:fixed; inset:0; overflow:hidden; z-index:0; }
+    .blob { position:absolute; border-radius:50%; filter:blur(65px); }
+    .b1 { width:600px; height:500px; top:-100px; left:-80px; background:rgba(42,124,111,0.09); }
+    .b2 { width:500px; height:450px; bottom:-100px; right:-80px; background:rgba(201,148,26,0.10); }
+    .layout { position:relative; z-index:1; min-height:100%; display:grid; grid-template-columns:1fr 1fr; }
+    .left {
+      display:flex; flex-direction:column; justify-content:space-between; padding:48px 56px;
+      background:linear-gradient(155deg,rgba(42,124,111,0.06) 0%,rgba(201,148,26,0.04) 100%); border-right:1px solid var(--sand);
+    }
+    .logo { font-family:'Cormorant Garamond',serif; font-size:2rem; color:var(--ink); text-decoration:none; }
+    .logo span { color:var(--teal); }
+    .left-mid { display:flex; flex-direction:column; justify-content:center; flex:1; }
+    .left-mid h1 { font-family:'Cormorant Garamond',serif; font-size:clamp(3rem,6vw,4.8rem); line-height:.95; margin-bottom:18px; }
+    .left-mid h1 em { color:var(--teal); font-style:italic; }
+    .left-mid p { max-width:360px; color:var(--muted); line-height:1.7; }
+    .pill-stack { display:flex; flex-direction:column; gap:12px; margin-top:32px; }
+    .pill { display:inline-flex; align-items:center; gap:12px; width:fit-content; background:#fff; border:1px solid var(--sand); border-radius:14px; padding:12px 16px; }
+    .icon { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:700; }
+    .icon.a { background:var(--gold-lite); } .icon.b { background:var(--teal-lite); } .icon.c { background:#f7ddd4; }
+    .sub { font-size:.74rem; color:var(--muted); }
+    .stats { display:flex; gap:22px; align-items:center; color:var(--muted); }
+    .stats strong { display:block; font-family:'Cormorant Garamond',serif; font-size:1.35rem; color:var(--teal); }
+    .divider { width:1px; height:22px; background:var(--sand); }
+    .right { display:flex; align-items:center; justify-content:center; padding:44px 24px; }
+    .card { width:100%; max-width:400px; }
+    .badge { display:inline-block; padding:6px 16px; border-radius:999px; background:var(--teal-lite); color:var(--teal); font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; margin-bottom:18px; }
+    .card h2 { font-family:'Cormorant Garamond',serif; font-size:2.2rem; margin-bottom:6px; }
+    .card p { color:var(--muted); margin-bottom:28px; }
+    .field { margin-bottom:18px; }
+    label { display:block; margin-bottom:7px; color:var(--muted); font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+    input { width:100%; padding:13px 14px; border-radius:12px; border:1.5px solid var(--border); background:var(--input); font:inherit; }
+    input:focus { outline:none; border-color:var(--teal); box-shadow:0 0 0 3px rgba(42,124,111,.12); background:#fff; }
+    input.error { border-color:var(--red); }
+    .err { min-height:16px; margin-top:5px; color:var(--red); font-size:.82rem; }
+    .btn {
+      width:100%; border:none; border-radius:12px; background:var(--teal); color:#fff; padding:14px 18px; font:inherit; font-weight:700; cursor:pointer;
+      box-shadow:0 8px 24px rgba(42,124,111,.26);
+    }
+    .btn:disabled { opacity:.55; cursor:not-allowed; }
+    .or { display:flex; align-items:center; gap:12px; margin:20px 0; color:var(--muted); font-size:.82rem; }
+    .or::before, .or::after { content:''; flex:1; height:1px; background:var(--sand); }
+    .bottom-link { text-align:center; color:var(--muted); }
+    .bottom-link a { color:var(--teal); text-decoration:none; font-weight:700; }
+    .toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(80px); background:#fff; border:1px solid var(--sand); border-radius:14px; padding:14px 18px; min-width:260px; box-shadow:0 10px 28px rgba(0,0,0,.08); opacity:0; transition:.3s; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    .toast.success { color:var(--mint); border-color:rgba(39,174,122,.35); }
+    .toast.error { color:var(--red); border-color:rgba(192,57,43,.25); }
+    @media (max-width:900px) { .layout { grid-template-columns:1fr; } .left { display:none; } }
+  </style>
+</head>
+<body>
+  <div class="bg">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+  </div>
+
+  <div class="layout">
+    <section class="left">
+      <a href="/" class="logo">Happy <span>Routes</span></a>
+      <div class="left-mid">
+        <h1>The World<br>Awaits <em>You</em></h1>
+        <p>Continue your planning flow, save your registration details, and return to your trips anytime.</p>
+        <div class="pill-stack">
+          <div class="pill"><div class="icon a">U</div><div><div>Uttarakhand</div><div class="sub">Mountains & calm</div></div></div>
+          <div class="pill"><div class="icon b">G</div><div><div>Goa</div><div class="sub">Beach vibes</div></div></div>
+          <div class="pill"><div class="icon c">P</div><div><div>Punjab</div><div class="sub">Food & culture</div></div></div>
+        </div>
+      </div>
+      <div class="stats">
+        <div><strong>10+</strong><span>Destinations</span></div>
+        <div class="divider"></div>
+        <div><strong>Auth</strong><span>Integrated</span></div>
+        <div class="divider"></div>
+        <div><strong>Ready</strong><span>To Use</span></div>
+      </div>
+    </section>
+
+    <section class="right">
+      <div class="card">
+        <div class="badge">Welcome Back</div>
+        <h2>Sign In</h2>
+        <p>Continue your journey where you left off.</p>
+
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+          <div class="err" id="e-email"></div>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" placeholder="Your password" onkeydown="if(event.key==='Enter') doLogin()">
+          <div class="err" id="e-password"></div>
+        </div>
+
+        <button class="btn" id="btn-login" type="button" onclick="doLogin()">Sign In -></button>
+
+        <div class="or"><span>or</span></div>
+        <div class="bottom-link">New to Happy Routes? <a href="/register">Create an account -></a></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function showToast(msg, type = 'info') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `toast show ${type}`;
+      clearTimeout(t._t);
+      t._t = setTimeout(() => { t.className = 'toast'; }, 3400);
+    }
+
+    async function doLogin() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const btn = document.getElementById('btn-login');
+
+      document.getElementById('e-email').textContent = '';
+      document.getElementById('e-password').textContent = '';
+      document.getElementById('email').classList.remove('error');
+      document.getElementById('password').classList.remove('error');
+
+      let ok = true;
+      if (!email || !/\S+@\S+\.\S+/.test(email)) {
+        document.getElementById('e-email').textContent = 'Please enter a valid email.';
+        document.getElementById('email').classList.add('error');
+        ok = false;
+      }
+      if (!password) {
+        document.getElementById('e-password').textContent = 'Password is required.';
+        document.getElementById('password').classList.add('error');
+        ok = false;
+      }
+      if (!ok) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      try {
+        const res = await fetch('/submit_login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+          setTimeout(() => { window.location.href = '/'; }, 1200);
+        } else {
+          showToast(data.message, 'error');
+          btn.disabled = false;
+          btn.textContent = 'Sign In ->';
+        }
+      } catch {
+        showToast('Server error. Please try again.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Sign In ->';
+      }
+    }
+  </script>
+</body>
+</html>

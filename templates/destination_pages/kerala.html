@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kerala – Happy Routes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;1,400&family=Nunito:wght@300;400&display=swap" rel="stylesheet">
+  <base href="/static/">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --jungle:#164e2e; --palm:#4caf70; --water:#5bbcd0; --yellow:#f7d060; --cream:#f0faf4; }
+    body {
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
+      background-image:url('/static/images/kerala-bg.jpg');
+      background-size:cover; background-position:center; background-attachment:fixed;
+      font-family:'Nunito',sans-serif;
+    }
+    .overlay { position:fixed;inset:0;background:linear-gradient(160deg,rgba(10,40,25,0.7) 0%,rgba(20,80,60,0.35) 60%,rgba(5,60,80,0.5) 100%); }
+    .card {
+      position:relative;z-index:2;
+      background:rgba(10,45,30,0.55);
+      backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+      border:1px solid rgba(76,175,112,0.22); border-radius:20px;
+      padding:50px 48px 44px; width:min(480px,92vw); text-align:center;
+      box-shadow:0 0 60px rgba(20,80,50,0.45);
+      animation:rise 0.8s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes rise { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+    .back-link { position:absolute;top:18px;left:22px;color:var(--palm);font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;opacity:0.75;transition:opacity 0.2s; }
+    .back-link:hover{opacity:1;}
+    .boat { font-size:2rem; margin-bottom:12px; display:block; }
+    h1 {
+      font-family:'Libre Baskerville',serif; font-style:italic; font-size:3.2rem; font-weight:400;
+      color:var(--cream); line-height:1; margin-bottom:6px;
+      text-shadow:0 2px 16px rgba(0,0,0,0.4);
+    }
+    .tagline { font-size:0.78rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--palm); margin-bottom:36px; }
+    .wave-divider { font-size:1.1rem; color:var(--water); margin-bottom:28px; letter-spacing:4px; opacity:0.7; }
+    .places-label { font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--palm);margin-bottom:14px; }
+    .places-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:26px; }
+    .place-link {
+      display:block;padding:13px 14px;
+      background:rgba(76,175,112,0.1);border:1px solid rgba(76,175,112,0.2);
+      border-radius:12px;color:var(--cream);text-decoration:none;
+      font-size:0.84rem;font-weight:300;
+      transition:background 0.2s,transform 0.2s;
+      animation:rise 0.8s cubic-bezier(.22,1,.36,1) both;
+    }
+    .place-link:nth-child(1){animation-delay:.1s} .place-link:nth-child(2){animation-delay:.15s}
+    .place-link:nth-child(3){animation-delay:.2s}  .place-link:nth-child(4){animation-delay:.25s}
+    .place-link:nth-child(5){animation-delay:.3s}  .place-link:nth-child(6){animation-delay:.35s}
+    .place-link .icon{font-size:1.1rem;display:block;margin-bottom:4px;}
+    .place-link:hover{background:rgba(76,175,112,0.24);transform:translateY(-3px);}
+    .budget-btn {
+      display:block;width:100%;margin-top:6px;padding:16px;
+      background:linear-gradient(135deg,var(--jungle),var(--palm));
+      border:none;border-radius:12px;cursor:pointer;
+      font-family:'Nunito',sans-serif;font-size:0.85rem;font-weight:400;
+      letter-spacing:0.12em;text-transform:uppercase;color:var(--cream);
+      text-decoration:none;
+      box-shadow:0 4px 20px rgba(76,175,112,0.35);
+      transition:transform 0.2s,box-shadow 0.2s;
+      animation:rise 0.8s 0.4s cubic-bezier(.22,1,.36,1) both;
+    }
+    .budget-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(76,175,112,0.45);}
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="card">
+    <a href="/" class="back-link">← All Destinations</a>
+    <span class="boat">🌴</span>
+    <h1>Kerala</h1>
+    <p class="tagline">God's Own Country</p>
+    <div class="wave-divider">〰 〰 〰</div>
+    <p class="places-label">Must Visit Places</p>
+    <div class="places-grid">
+      <a href="/places-kerala/alleppey" class="place-link"><span class="icon">🚣</span>Alleppey</a>
+      <a href="/places-kerala/munnar" class="place-link"><span class="icon">🍃</span>Munnar</a>
+      <a href="/places-kerala/wayanad" class="place-link"><span class="icon">🌿</span>Wayanad</a>
+      <a href="/places-kerala/kovalam" class="place-link"><span class="icon">🏖</span>Kovalam</a>
+      <a href="/places-kerala/thekkady" class="place-link"><span class="icon">🐘</span>Thekkady</a>
+      <a href="/places-kerala/kochi" class="place-link"><span class="icon">⚓</span>Kochi</a>
+    </div>
+    <a href="/budget?place=kerala" class="budget-btn">💰 Budget Buddy</a>
+  </div>
+</body>
+</html>

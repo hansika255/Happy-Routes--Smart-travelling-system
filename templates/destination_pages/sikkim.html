@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sikkim – Happy Routes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Philosopher:ital,wght@0,400;1,400&family=Karla:wght@300;400&display=swap" rel="stylesheet">
+  <base href="/static/">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --violet:#5c3d8f; --lilac:#b39ddb; --pink:#f48fb1; --pearl:#f3e5f5; --indigo:#3949ab; }
+    body {
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
+      background-image:url('/static/images/sikkim-bg.jpg');
+      background-size:cover; background-position:center; background-attachment:fixed;
+      font-family:'Karla',sans-serif;
+    }
+    .overlay { position:fixed;inset:0;background:linear-gradient(150deg,rgba(30,10,60,0.7) 0%,rgba(60,30,100,0.35) 60%,rgba(20,30,80,0.6) 100%); }
+    .card {
+      position:relative;z-index:2;
+      background:rgba(25,10,50,0.58);
+      backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+      border:1px solid rgba(179,157,219,0.22); border-radius:12px;
+      padding:50px 48px 44px; width:min(480px,92vw); text-align:center;
+      box-shadow:0 0 70px rgba(80,40,140,0.4);
+      animation:rise 0.8s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes rise { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+    .back-link { position:absolute;top:18px;left:22px;color:var(--lilac);font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;opacity:0.75;transition:opacity 0.2s; }
+    .back-link:hover{opacity:1;}
+    .prayer { font-size:1.6rem; margin-bottom:12px; display:block; letter-spacing:4px; }
+    h1 {
+      font-family:'Philosopher',serif; font-style:italic; font-size:3.4rem; font-weight:400;
+      color:var(--pearl); line-height:1; margin-bottom:6px;
+      text-shadow:0 2px 20px rgba(80,40,140,0.6);
+    }
+    .tagline { font-size:0.78rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--lilac); margin-bottom:36px; }
+    .divider { width:50px; height:1px; background:linear-gradient(90deg,transparent,var(--lilac),transparent); margin:0 auto 30px; }
+    .places-label { font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--lilac);margin-bottom:14px;opacity:0.8; }
+    .places-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:26px; }
+    .place-link {
+      display:block;padding:13px 14px;
+      background:rgba(179,157,219,0.1);border:1px solid rgba(179,157,219,0.2);
+      border-radius:8px;color:var(--pearl);text-decoration:none;
+      font-size:0.84rem;font-weight:300;
+      transition:background 0.2s,transform 0.2s;
+      animation:rise 0.8s cubic-bezier(.22,1,.36,1) both;
+    }
+    .place-link:nth-child(1){animation-delay:.1s} .place-link:nth-child(2){animation-delay:.15s}
+    .place-link:nth-child(3){animation-delay:.2s}  .place-link:nth-child(4){animation-delay:.25s}
+    .place-link:nth-child(5){animation-delay:.3s}  .place-link:nth-child(6){animation-delay:.35s}
+    .place-link .icon{font-size:1.1rem;display:block;margin-bottom:4px;}
+    .place-link:hover{background:rgba(179,157,219,0.22);transform:translateY(-3px);}
+    .budget-btn {
+      display:block;width:100%;margin-top:6px;padding:16px;
+      background:linear-gradient(135deg,var(--violet),var(--indigo));
+      border:none;border-radius:8px;cursor:pointer;
+      font-family:'Karla',sans-serif;font-size:0.85rem;font-weight:400;
+      letter-spacing:0.12em;text-transform:uppercase;color:var(--pearl);
+      text-decoration:none;
+      box-shadow:0 4px 20px rgba(92,61,143,0.45);
+      transition:transform 0.2s,box-shadow 0.2s;
+      animation:rise 0.8s 0.4s cubic-bezier(.22,1,.36,1) both;
+    }
+    .budget-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(92,61,143,0.55);}
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="card">
+    <a href="/" class="back-link">← All Destinations</a>
+    <span class="prayer">🪔 ☸ 🪔</span>
+    <h1>Sikkim</h1>
+    <p class="tagline">Kingdom in the Clouds</p>
+    <div class="divider"></div>
+    <p class="places-label">Must Visit Places</p>
+    <div class="places-grid">
+      <a href="/places-sikkim/gangtok" class="place-link"><span class="icon">🏙</span>Gangtok</a>
+      <a href="/places-sikkim/tsomgo" class="place-link"><span class="icon">🏞</span>Tsomgo Lake</a>
+      <a href="/places-sikkim/pelling" class="place-link"><span class="icon">⛩</span>Pelling</a>
+      <a href="/places-sikkim/yumthang" class="place-link"><span class="icon">🌺</span>Yumthang Valley</a>
+      <a href="/places-sikkim/ravangla" class="place-link"><span class="icon">🌸</span>Ravangla</a>
+      <a href="/places-sikkim/nathula" class="place-link"><span class="icon">🗻</span>Nathula Pass</a>
+    </div>
+    <a href="/budget?place=sikkim" class="budget-btn">💰 Budget Buddy</a>
+  </div>
+</body>
+</html>

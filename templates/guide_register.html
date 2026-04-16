@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guide Registration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    :root {
+      --bg:#0d0f14; --bg2:#13161d; --bg3:#1a1e28; --border:rgba(255,255,255,.08);
+      --text:#f0ede8; --muted:#9e9b94; --soft:#5c5a55; --accent:#e8a44a; --accent-lite:rgba(232,164,74,.12);
+      --green:#4caf82; --danger:#d96b6b;
+    }
+    body { min-height:100vh; background:linear-gradient(180deg, #0d0f14, #151925); color:var(--text); font-family:'Outfit',sans-serif; }
+    .shell { max-width:1100px; margin:0 auto; padding:28px 24px 56px; }
+    .topbar { display:flex; justify-content:space-between; gap:16px; align-items:center; flex-wrap:wrap; margin-bottom:24px; }
+    .brand { font-family:'Playfair Display',serif; font-size:1.5rem; }
+    .brand a, .nav-link { color:inherit; text-decoration:none; }
+    .nav-link { padding:10px 14px; border:1px solid var(--border); border-radius:999px; color:var(--muted); }
+    .hero { background:var(--bg2); border:1px solid var(--border); border-radius:24px; padding:28px; margin-bottom:22px; }
+    .hero h1 { font-family:'Playfair Display',serif; font-size:clamp(2rem, 5vw, 3.2rem); line-height:1; margin-bottom:12px; }
+    .hero p { max-width:720px; line-height:1.7; color:var(--muted); }
+    .card { background:var(--bg2); border:1px solid var(--border); border-radius:20px; padding:24px; margin-bottom:18px; }
+    .section-title { font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:16px; font-weight:600; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+    .full { grid-column:1 / -1; }
+    label { display:block; margin-bottom:6px; font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; color:var(--soft); }
+    input, textarea { width:100%; border:1px solid var(--border); border-radius:12px; background:var(--bg3); color:var(--text); padding:12px 14px; font:inherit; }
+    textarea { min-height:96px; resize:vertical; }
+    input:focus, textarea:focus { outline:none; border-color:rgba(232,164,74,.45); }
+    .tile-grid { display:grid; grid-template-columns:repeat(5, 1fr); gap:10px; }
+    .tile, .chip { cursor:pointer; user-select:none; transition:.18s ease; }
+    .tile { padding:14px 10px; border:1px solid var(--border); border-radius:14px; background:var(--bg3); text-align:center; }
+    .tile:hover, .chip:hover { border-color:rgba(232,164,74,.35); transform:translateY(-1px); }
+    .tile.selected, .chip.selected { background:var(--accent-lite); border-color:rgba(232,164,74,.45); color:var(--accent); }
+    .tile .emoji { font-size:1.4rem; display:block; margin-bottom:8px; }
+    .tile .name { font-size:.84rem; font-weight:600; }
+    .tile .sub { font-size:.72rem; color:var(--soft); margin-top:4px; }
+    .chip-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+    .chip { border:1px solid var(--border); border-radius:12px; padding:10px 12px; text-align:center; background:var(--bg3); font-size:.88rem; }
+    .actions { display:flex; justify-content:space-between; gap:14px; align-items:center; flex-wrap:wrap; margin-top:18px; }
+    .status { font-size:.9rem; color:var(--muted); }
+    .status.error { color:var(--danger); }
+    .status.success { color:var(--green); }
+    button { border:none; border-radius:14px; padding:14px 18px; font:inherit; font-weight:700; cursor:pointer; background:linear-gradient(135deg, var(--accent), #f0b85a); color:#101114; }
+    .success-box { display:none; margin-top:18px; border-radius:16px; padding:18px; background:rgba(76,175,130,.12); border:1px solid rgba(76,175,130,.18); }
+    .success-box.show { display:block; }
+    .code { font-family:monospace; font-size:1.05rem; color:var(--accent); }
+    @media (max-width:980px) { .tile-grid, .chip-grid, .grid, .grid-3 { grid-template-columns:1fr 1fr; } }
+    @media (max-width:640px) { .tile-grid, .chip-grid, .grid, .grid-3 { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand"><a href="/">Happy Routes Guide Network</a></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="nav-link" href="/guide-booking">Traveler booking</a>
+        <a class="nav-link" href="/guide-login">Guide login</a>
+      </div>
+    </div>
+
+    <section class="hero">
+      <h1>Register as a Tour Guide</h1>
+      <p>Use the guide portal flow you shared, now connected to the project backend. Newly registered guides are saved in the app database and can appear on the traveler booking page right after registration.</p>
+    </section>
+
+    <form id="guideRegisterForm">
+      <section class="card">
+        <div class="section-title">Personal Information</div>
+        <div class="grid">
+          <div>
+            <label for="firstName">First Name</label>
+            <input id="firstName" type="text" placeholder="Arjun" required>
+          </div>
+          <div>
+            <label for="lastName">Last Name</label>
+            <input id="lastName" type="text" placeholder="Thakur" required>
+          </div>
+          <div>
+            <label for="email">Email Address</label>
+            <input id="email" type="email" placeholder="arjun@example.com" required>
+          </div>
+          <div>
+            <label for="phone">Phone Number</label>
+            <input id="phone" type="tel" placeholder="+91 98765 43210" required>
+          </div>
+          <div>
+            <label for="city">City / State</label>
+            <input id="city" type="text" placeholder="Shimla, Himachal Pradesh" required>
+          </div>
+          <div>
+            <label for="experience">Years of Experience</label>
+            <input id="experience" type="number" min="0" placeholder="5" required>
+          </div>
+          <div class="full">
+            <label for="bio">About You</label>
+            <textarea id="bio" placeholder="Tell travelers what makes your tours memorable..." required></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">Choose Your Destination(s)</div>
+        <div id="destinationGrid" class="tile-grid"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">Languages Spoken</div>
+        <div id="languageGrid" class="chip-grid"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">Tour Specializations</div>
+        <div id="specializationGrid" class="chip-grid"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">Credentials & Pricing</div>
+        <div class="grid-3">
+          <div>
+            <label for="license">Govt. License No.</label>
+            <input id="license" type="text" placeholder="HP-TG-2024-XXXX" required>
+          </div>
+          <div>
+            <label for="rate">Daily Rate (Rs)</label>
+            <input id="rate" type="number" min="0" placeholder="3500" required>
+          </div>
+          <div>
+            <label for="groupSize">Max Group Size</label>
+            <input id="groupSize" type="number" min="1" placeholder="10" required>
+          </div>
+        </div>
+        <div class="actions">
+          <div id="statusText" class="status">Fill the guide profile and submit to add it to the booking page.</div>
+          <button type="submit">Submit Registration</button>
+        </div>
+        <div id="successBox" class="success-box">
+          <div style="font-weight:700; margin-bottom:8px">Guide profile created successfully.</div>
+          <div>Guide code: <span class="code" id="guideCode"></span></div>
+          <div>Login access code: <span class="code" id="accessCode"></span></div>
+          <div style="margin-top:10px; color:var(--muted)">You can now use this email plus the access code on the guide login page, and travelers can see the profile on the guide-booking page.</div>
+        </div>
+      </section>
+    </form>
+  </div>
+
+  <script>
+    const destinations = [
+      { id: "punjab", name: "Punjab", emoji: "🌾", region: "North India" },
+      { id: "kashmir", name: "Kashmir", emoji: "❄️", region: "Jammu & Kashmir" },
+      { id: "goa", name: "Goa", emoji: "🏖️", region: "West India" },
+      { id: "sikkim", name: "Sikkim", emoji: "🏔️", region: "Northeast India" },
+      { id: "ladakh", name: "Ladakh", emoji: "🦅", region: "Union Territory" },
+      { id: "uttarakhand", name: "Uttarakhand", emoji: "🌊", region: "North India" },
+      { id: "kerala", name: "Kerala", emoji: "🌴", region: "South India" },
+      { id: "himachal", name: "Himachal", emoji: "⛰️", region: "North India" },
+      { id: "rajasthan", name: "Rajasthan", emoji: "🏯", region: "West India" },
+      { id: "meghalaya", name: "Meghalaya", emoji: "🌧️", region: "Northeast India" }
+    ];
+    const languages = ["Hindi", "English", "Punjabi", "Kashmiri", "Konkani", "Nepali", "Malayalam", "Dogri", "Bengali", "Gujarati", "French", "German", "Japanese", "Spanish", "Urdu"];
+    const specializations = ["Cultural Heritage", "Adventure Sports", "Wildlife & Nature", "Pilgrimage", "Photography", "Wellness & Yoga", "Culinary Tours", "Winter Sports", "Water Sports", "Trekking", "Night Tours", "Village Tours"];
+
+    const selectedDestinations = new Set();
+    const selectedLanguages = new Set();
+    const selectedSpecializations = new Set();
+    const destinationGrid = document.getElementById("destinationGrid");
+    const languageGrid = document.getElementById("languageGrid");
+    const specializationGrid = document.getElementById("specializationGrid");
+    const statusText = document.getElementById("statusText");
+    const successBox = document.getElementById("successBox");
+
+    function makeSelectable(container, items, selectedSet, render) {
+      items.forEach((item) => {
+        const el = document.createElement("div");
+        el.className = item.emoji ? "tile" : "chip";
+        el.innerHTML = render(item);
+        el.addEventListener("click", () => {
+          const key = item.id || item;
+          if (selectedSet.has(key)) {
+            selectedSet.delete(key);
+            el.classList.remove("selected");
+          } else {
+            selectedSet.add(key);
+            el.classList.add("selected");
+          }
+        });
+        container.appendChild(el);
+      });
+    }
+
+    makeSelectable(destinationGrid, destinations, selectedDestinations, (item) => `
+      <span class="emoji">${item.emoji}</span>
+      <div class="name">${item.name}</div>
+      <div class="sub">${item.region}</div>
+    `);
+    makeSelectable(languageGrid, languages, selectedLanguages, (item) => item);
+    makeSelectable(specializationGrid, specializations, selectedSpecializations, (item) => item);
+
+    document.getElementById("guideRegisterForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      statusText.className = "status";
+      successBox.classList.remove("show");
+
+      const payload = {
+        first_name: document.getElementById("firstName").value.trim(),
+        last_name: document.getElementById("lastName").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        city: document.getElementById("city").value.trim(),
+        experience: document.getElementById("experience").value,
+        bio: document.getElementById("bio").value.trim(),
+        government_license: document.getElementById("license").value.trim(),
+        daily_rate: document.getElementById("rate").value,
+        max_group_size: document.getElementById("groupSize").value,
+        destinations: Array.from(selectedDestinations),
+        languages: Array.from(selectedLanguages),
+        specialties: Array.from(selectedSpecializations)
+      };
+
+      try {
+        const res = await fetch("/api/guides/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          statusText.className = "status error";
+          statusText.textContent = data.message || "Could not create guide profile.";
+          return;
+        }
+
+        statusText.className = "status success";
+        statusText.textContent = data.message;
+        document.getElementById("guideCode").textContent = data.guide_code;
+        document.getElementById("accessCode").textContent = data.access_code;
+        successBox.classList.add("show");
+        event.target.reset();
+        selectedDestinations.clear();
+        selectedLanguages.clear();
+        selectedSpecializations.clear();
+        document.querySelectorAll(".selected").forEach((item) => item.classList.remove("selected"));
+      } catch (error) {
+        statusText.className = "status error";
+        statusText.textContent = "Server error while creating guide profile. Please try again.";
+      }
+    });
+  </script>
+</body>
+</html>
